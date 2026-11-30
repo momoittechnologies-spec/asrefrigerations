@@ -25,7 +25,7 @@ export const PriceCalculator: React.FC<PriceCalculatorProps> = ({
   const [includeFoamAddon, setIncludeFoamAddon] = useState<boolean>(false);
   const [includeNitrogenTest, setIncludeNitrogenTest] = useState<boolean>(false);
 
-  const activeService = cityServices.find((s) => s.id === selectedServiceId) || availableServices[0] || cityServices[0];
+  const activeService = cityServices.find((s) => s.id === selectedServiceId && s.category === category) || availableServices[0] || cityServices[0];
 
   const isFluctuating = activeService.price <= 0;
   const basePrice = isFluctuating ? 0 : activeService.price * quantity;

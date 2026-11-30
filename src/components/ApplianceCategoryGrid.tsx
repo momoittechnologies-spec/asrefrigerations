@@ -75,35 +75,38 @@ export const ApplianceCategoryGrid: React.FC<ApplianceCategoryGridProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
-          {categories.map((cat) => {
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          {categories.map((cat, idx) => {
             const Icon = cat.icon;
             const isSelected = selectedCategory === cat.id;
+            const isLastOdd = idx === categories.length - 1;
 
             return (
               <button
                 key={cat.id}
                 onClick={() => onSelectCategory(cat.id)}
-                className={`group relative text-left p-3.5 sm:p-5 rounded-2xl sm:rounded-[26px] border transition-all duration-200 flex flex-col justify-between cursor-pointer ios-tap ${
+                className={`group relative text-left p-4 sm:p-5 rounded-2xl sm:rounded-[26px] border transition-all duration-200 flex flex-col justify-between cursor-pointer ios-tap hover:-translate-y-0.5 ${
+                  isLastOdd ? 'col-span-2 lg:col-span-1' : ''
+                } ${
                   isSelected
-                    ? 'bg-white border-red-500 shadow-md ring-2 ring-red-500/15'
+                    ? 'bg-white border-red-500 shadow-lg shadow-red-500/10 ring-2 ring-red-500/15'
                     : 'bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-start justify-between gap-2 mb-3">
                     <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center transition ${
+                      className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 transition ${
                         isSelected
                           ? 'bg-red-600 text-white shadow-md shadow-red-600/20'
                           : 'bg-slate-100 text-slate-700 border border-slate-200/60 group-hover:bg-red-600 group-hover:text-white'
                       }`}
                     >
-                      <Icon className="w-6 h-6" />
+                      <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
 
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full text-right leading-tight ${
                         isSelected
                           ? 'bg-red-50 text-red-700 border border-red-200'
                           : 'bg-slate-100 text-slate-600'
@@ -113,7 +116,7 @@ export const ApplianceCategoryGrid: React.FC<ApplianceCategoryGridProps> = ({
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-red-600 transition">
+                  <h3 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-red-600 transition">
                     {cat.name}
                   </h3>
 
@@ -122,7 +125,7 @@ export const ApplianceCategoryGrid: React.FC<ApplianceCategoryGridProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-4 mt-3 border-t border-slate-200/60 flex items-center justify-between">
+                <div className="pt-3.5 mt-3 border-t border-slate-200/60 flex items-center justify-between">
                   <div className="text-xs">
                     <span className="text-slate-400 font-medium">From </span>
                     <span className="font-black text-red-600 text-sm">{cat.startPrice}</span>

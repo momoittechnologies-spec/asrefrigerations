@@ -51,7 +51,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-14">
           
           {/* Left Column: Visual Collage with Real Images */}
-          <div className="lg:col-span-6 relative">
+          <div className="lg:col-span-6 relative pb-6 lg:pb-0">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-4">
                 <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-white">
@@ -162,16 +162,16 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 onClick={onOpenBooking}
-                className="px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-lg shadow-red-600/20 ios-tap transition cursor-pointer"
+                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-sm shadow-lg shadow-red-600/25 ios-tap transition cursor-pointer"
               >
-                Book Doorstep Visit in Kadapa
+                Book Doorstep Visit in {cityConfig.name}
               </button>
 
               <a
-                href="tel:+917815851330"
-                className="px-5 py-3.5 rounded-2xl border border-slate-300 hover:border-slate-400 bg-white text-slate-800 font-extrabold text-sm ios-tap transition"
+                href={`tel:${cityConfig.phone}`}
+                className="px-5 py-3.5 rounded-2xl border border-slate-300 hover:border-slate-400 bg-white text-slate-800 font-extrabold text-sm ios-tap transition shadow-xs"
               >
-                Speak Directly with Sameer Bhai
+                Speak Directly with {cityConfig.leaderName}
               </a>
             </div>
 

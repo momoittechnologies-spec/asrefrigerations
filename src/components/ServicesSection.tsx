@@ -32,6 +32,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 }) => {
   const cityConfig = CITIES_DATA[selectedCity];
   const [filter, setFilter] = useState<ServiceItem['category'] | 'all'>(activeCategory);
+  const [prevActiveCategory, setPrevActiveCategory] = useState<ServiceItem['category'] | 'all'>(activeCategory);
+
+  if (activeCategory !== prevActiveCategory) {
+    setPrevActiveCategory(activeCategory);
+    setFilter(activeCategory);
+  }
 
   const handleFilterChange = (cat: ServiceItem['category'] | 'all') => {
     setFilter(cat);
@@ -109,7 +115,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   ? 'Ordinary mechanics only wipe the outer grill with a dry cloth. We spray active antibacterial foam deep into the cooling coil fins to dissolve stubborn grime, eliminate bad odor, and kill 99.9% germs for pure, ice-cold air.'
                   : 'Ordinary local mechanics only wipe the outer grill with a cloth. We mount a waterproof jacket bag, spray active antibacterial foam, and blast cooling fins with high-pressure water jets to flush out 100% of accumulated dust and bacteria.'}
               </p>
-              <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+              <div className="grid grid-cols-2 gap-2.5 text-xs pt-1">
                 <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
                   <div className="text-emerald-400 font-bold">✓ 0 Wall Water Stains</div>
                   <div className="text-[10px] text-slate-400">Full protective bag cover</div>
@@ -118,6 +124,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   <div className="text-amber-400 font-bold">✓ 25% Power Savings</div>
                   <div className="text-[10px] text-slate-400">Unchoked condenser fins</div>
                 </div>
+              </div>
+              <div className="pt-2">
+                <button
+                  onClick={() => {
+                    const cityList = getServicesForCity(selectedCity);
+                    const targetSvc = cityList.find((s) => s.id === 'ac-foam-wash' || s.id === 'ac-jet-wash') || cityList[0];
+                    if (targetSvc) onBookService(targetSvc);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-xs shadow-lg shadow-red-600/25 transition cursor-pointer ios-tap"
+                >
+                  <span>Book AC Jet Wash in {cityConfig.name}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>

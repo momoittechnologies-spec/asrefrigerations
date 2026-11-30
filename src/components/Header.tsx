@@ -135,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="hidden sm:flex text-[10px] sm:text-[11px] font-semibold text-slate-400 tracking-wide mt-1 items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   {selectedCity === 'kadapa' 
-                    ? "Kadapa's #1 Doorstep Service • Est. 2015" 
+                    ? "Kadapa's #1 Doorstep Service • Est. 2014" 
                     : "Bangalore Hub (Kammanahalli) • 60-Min Express"}
                 </span>
               </div>
@@ -150,12 +150,12 @@ export const Header: React.FC<HeaderProps> = ({
                   setCityDropdownOpen(!cityDropdownOpen);
                 }
               }}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-slate-200 transition text-[11px] sm:text-xs font-black cursor-pointer shrink-0 active:scale-95 shadow-sm"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-red-500/50 text-slate-100 transition-all text-[11px] sm:text-xs font-extrabold cursor-pointer shrink-0 active:scale-95 shadow-sm"
               title="Click to switch city (Kadapa / Bangalore)"
             >
               <MapPin className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-red-500 shrink-0" />
               <span className="font-extrabold text-white tracking-wide">{cityConfig.name}</span>
-              <ChevronDown className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-red-400 shrink-0" />
+              <ChevronDown className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400 shrink-0" />
             </button>
           </div>
 
