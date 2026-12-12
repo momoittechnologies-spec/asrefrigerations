@@ -175,10 +175,10 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
 
   const categories: { id: ServiceItem['category'] | 'all'; label: string; icon: React.ReactNode }[] = [
     { id: 'all', label: 'All Services', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
-    { id: 'ac', label: 'Air Conditioning', icon: <Wind className="w-3.5 h-3.5" /> },
-    { id: 'fridge', label: 'Refrigerators', icon: <Refrigerator className="w-3.5 h-3.5" /> },
-    { id: 'washing_machine', label: 'Washing Machines', icon: <Waves className="w-3.5 h-3.5" /> },
-    { id: 'electrical', label: 'Geyser & Electrical', icon: <Zap className="w-3.5 h-3.5" /> },
+    { id: 'ac', label: 'AC Service', icon: <Wind className="w-3.5 h-3.5" /> },
+    { id: 'fridge', label: 'Refrigerator', icon: <Refrigerator className="w-3.5 h-3.5" /> },
+    { id: 'washing_machine', label: 'Washing Machine', icon: <Waves className="w-3.5 h-3.5" /> },
+    { id: 'electrical', label: 'Electrical', icon: <Zap className="w-3.5 h-3.5" /> },
     { id: 'amc', label: 'Annual AMC', icon: <Building2 className="w-3.5 h-3.5" /> }
   ];
 
@@ -280,7 +280,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
           {hubMode === 'rates' && (
             <div className="space-y-8">
               {/* Category Filter Strip */}
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
                 {categories.map((cat) => {
                   const count =
                     cat.id === 'all'

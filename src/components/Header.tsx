@@ -58,17 +58,17 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-50 bg-[#FAF9F6]/92 backdrop-blur-md border-b border-[#E6E3DC] text-[#111318] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-[72px] gap-3">
+        <div className="flex items-center justify-between h-16 sm:h-[72px] gap-2 sm:gap-3">
           {/* Left: Brand Mark + City Switcher */}
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-            <a href="#" className="flex items-center gap-2.5 group shrink-0 focus:outline-none">
+          <div className="flex items-center gap-2 sm:gap-5 min-w-0">
+            <a href="#" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 focus:outline-none">
               <img
                 src="/as-logo-square.png"
                 alt="AS Refrigerations"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-[#E6E3DC] shadow-2xs"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl object-cover border border-[#E6E3DC] shadow-2xs shrink-0"
               />
-              <div className="flex flex-col text-left leading-none">
-                <span className="text-[15px] sm:text-[17px] font-extrabold tracking-[-0.02em] text-[#111318] whitespace-nowrap">
+              <div className="flex flex-col text-left leading-none min-w-0">
+                <span className="text-[14px] sm:text-[17px] font-extrabold tracking-[-0.02em] text-[#111318] whitespace-nowrap truncate">
                   AS <span className="text-[#C81E1E]">Refrigerations</span>
                 </span>
                 <span className="hidden sm:block text-[11px] font-medium text-[#525866] mt-1 whitespace-nowrap">
@@ -78,7 +78,7 @@ export const Header: React.FC<HeaderProps> = ({
             </a>
 
             {/* City Selector Pill */}
-            <div className="relative" ref={dropdownRef}>
+            <div className="relative shrink-0" ref={dropdownRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -163,7 +163,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenBooking}
-              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-[13px] font-semibold shadow-xs transition cursor-pointer craft-pill-press whitespace-nowrap"
+              className="hidden sm:inline-flex px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-[13px] font-semibold shadow-xs transition cursor-pointer craft-pill-press whitespace-nowrap"
             >
               Book a Visit
             </button>
