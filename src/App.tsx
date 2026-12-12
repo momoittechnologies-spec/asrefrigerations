@@ -1,40 +1,29 @@
 import React, { useState } from 'react';
 import { Language } from './data/translations';
 import { CityId } from './data/citiesData';
-import { ServiceItem, SERVICES_DATA, getServicesForCity, matchServiceForIssue } from './data/servicesData';
+import { ServiceItem, getServicesForCity, matchServiceForIssue } from './data/servicesData';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { ApplianceCategoryGrid } from './components/ApplianceCategoryGrid';
-import { BrandsMarquee } from './components/BrandsMarquee';
-import { PriceCalculator } from './components/PriceCalculator';
-import { ServicesSection } from './components/ServicesSection';
+import { ServiceHub } from './components/ServiceHub';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { GoogleReviews } from './components/GoogleReviews';
 import { AppDownloadShowcase } from './components/AppDownloadShowcase';
-import { InstagramReelsSection } from './components/InstagramReelsSection';
-import { CommercialAMC } from './components/CommercialAMC';
-import { PartnerNetwork } from './components/PartnerNetwork';
+import { FAQSection } from './components/FAQSection';
+import { Footer } from './components/Footer';
 import { QRCodeStickerModal } from './components/QRCodeStickerModal';
 import { PortalHubModal } from './components/PortalHubModal';
 import { BookingModal } from './components/BookingModal';
 import { MobileStickyBar } from './components/MobileStickyBar';
-import { DiagnosticAssistant } from './components/DiagnosticAssistant';
-import { FAQSection } from './components/FAQSection';
-import { Footer } from './components/Footer';
 import { CitySelectModal } from './components/CitySelectModal';
 
 export function App() {
-  const [lang, setLang] = useState<Language>('en');
-  const [cityModalOpen, setCityModalOpen] = useState<boolean>(() => {
-    try {
-      // First visit: if user has not chosen a city before, immediately show City Selection Gateway
-      return !localStorage.getItem('as_city');
-    } catch {
-      return false;
-    }
-  });
+  const [lang] = useState<Language>('en');
+  const [cityModalOpen, setCityModalOpen] = useState<boolean>(false);
   const [selectedCity, setSelectedCity] = useState<CityId>(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const urlCity = params.get('city')?.toLowerCase();
+      if (urlCity === 'bangalore' || urlCity === 'kadapa') return urlCity;
       const saved = localStorage.getItem('as_city');
       return saved === 'bangalore' ? 'bangalore' : 'kadapa';
     } catch {
@@ -51,7 +40,6 @@ export function App() {
     }
   };
 
-  // Modal open states
   const [isOffline, setIsOffline] = useState<boolean>(() => {
     return typeof navigator !== 'undefined' ? !navigator.onLine : false;
   });
@@ -73,7 +61,7 @@ export function App() {
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [portalsModalOpen, setPortalsModalOpen] = useState(false);
 
-  // URL Hash Auto-Open for Admin Console (#admin, #portals, #dispatch)
+  // URL Hash Auto-Open for Admin Console (#admin, #portals, #dispatch, #control)
   React.useEffect(() => {
     const checkHash = () => {
       const h = window.location.hash.toLowerCase();
@@ -86,8 +74,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', checkHash);
   }, []);
 
-  // Filter & Service selection states
-  const [selectedCategory, setSelectedCategory] = useState<ServiceItem['category']>('ac');
+  const [selectedCategory, setSelectedCategory] = useState<ServiceItem['category'] | 'all'>('all');
   const [preSelectedService, setPreSelectedService] = useState<ServiceItem | null>(null);
   const [preSelectedQuantity, setPreSelectedQuantity] = useState<number>(1);
   const [preSelectedPrice, setPreSelectedPrice] = useState<number | undefined>(undefined);
@@ -98,7 +85,6 @@ export function App() {
     notes?: string;
   } | null>(null);
 
-  // Handler for Hero Express Booking Form
   const handleExpressBook = (data: {
     appliance: string;
     issue: string;
@@ -125,7 +111,6 @@ export function App() {
     setBookingModalOpen(true);
   };
 
-  // Handler for Price Calculator Book button
   const handleBookEstimatedService = (
     service: ServiceItem,
     quantity: number,
@@ -134,36 +119,34 @@ export function App() {
     setPreSelectedService(service);
     setPreSelectedQuantity(quantity);
     setPreSelectedPrice(total);
+    setPreFilledContact(null);
     setBookingModalOpen(true);
   };
 
-  // Handler for Service Card Book button
   const handleBookService = (service: ServiceItem) => {
     setPreSelectedService(service);
     setPreSelectedQuantity(1);
     setPreSelectedPrice(service.price);
+    setPreFilledContact(null);
     setBookingModalOpen(true);
   };
 
-  // Handler for Diagnostic Assistant Book button
   const handleBookDiagnosticIssue = (service: ServiceItem, issueTitle: string) => {
     setPreSelectedService(service);
     setPreSelectedQuantity(1);
     setPreSelectedPrice(service.price);
+    setPreFilledContact({ notes: issueTitle });
     setBookingModalOpen(true);
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-slate-50 text-slate-800 font-sans selection:bg-red-500 selection:text-white">
-      {/* Network Offline Warning Alert */}
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#FAF9F6] text-[#111318] font-sans">
       {isOffline && (
-        <div className="sticky top-0 z-[100] w-full bg-red-600 text-white text-xs sm:text-sm font-black py-2.5 px-4 text-center shadow-lg flex items-center justify-center gap-2">
-          <span>⚠️</span>
-          <span>No Internet Connection. Please check your mobile data or Wi-Fi connectivity to ensure real-time updates.</span>
+        <div className="sticky top-0 z-[100] w-full bg-[#C81E1E] text-white text-xs sm:text-sm font-semibold py-2.5 px-4 text-center">
+          No internet connection detected. Check connectivity to ensure real-time booking dispatch.
         </div>
       )}
 
-      {/* 1. Sticky Navigation Bar */}
       <Header
         lang={lang}
         selectedCity={selectedCity}
@@ -172,95 +155,54 @@ export function App() {
         onOpenBooking={() => {
           setPreSelectedService(null);
           setPreSelectedPrice(undefined);
+          setPreFilledContact(null);
           setBookingModalOpen(true);
         }}
         onOpenQr={() => setQrModalOpen(true)}
         onOpenPortals={() => setPortalsModalOpen(true)}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-full overflow-x-hidden pb-24 md:pb-0">
-        {/* 2. Hero with Express 30-Sec Booking Card */}
+      <main className="flex-1 w-full max-w-full overflow-x-hidden pb-16 md:pb-0">
         <Hero
           lang={lang}
           selectedCity={selectedCity}
           onSelectCity={handleSelectCity}
           onExpressBook={handleExpressBook}
-          onOpenBooking={() => setBookingModalOpen(true)}
+          onOpenBooking={() => {
+            setPreSelectedService(null);
+            setPreSelectedPrice(undefined);
+            setPreFilledContact(null);
+            setBookingModalOpen(true);
+          }}
           onSelectCategory={(cat) => setSelectedCategory(cat)}
         />
 
-        {/* Supported Brands Infinite Marquee */}
-        <BrandsMarquee onOpenBooking={() => setBookingModalOpen(true)} />
-
-        {/* 3. Interactive Category Grid */}
-        <ApplianceCategoryGrid
-          lang={lang}
-          selectedCategory={selectedCategory}
-          onSelectCategory={(cat) => {
-            setSelectedCategory(cat);
-            const el = document.getElementById('services');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-
-        {/* 4. Smart Appliance Diagnostic Assistant (Symptom Checker) */}
-        <DiagnosticAssistant selectedCity={selectedCity} onBookIssue={handleBookDiagnosticIssue} />
-
-        {/* 5. Interactive Transparent Price Estimator */}
-        <PriceCalculator
-          lang={lang}
-          selectedCity={selectedCity}
-          onBookEstimatedService={handleBookEstimatedService}
-        />
-
-        {/* 6. Services Catalogue Section */}
-        <ServicesSection
+        <ServiceHub
           lang={lang}
           selectedCity={selectedCity}
           activeCategory={selectedCategory}
-          onSelectCategory={(cat) => {
-            if (cat !== 'all') setSelectedCategory(cat);
-          }}
+          onSelectCategory={setSelectedCategory}
           onBookService={handleBookService}
+          onBookEstimatedService={handleBookEstimatedService}
+          onBookDiagnosticIssue={handleBookDiagnosticIssue}
         />
 
-        {/* 7. Why Choose Us & Sameer Bhai's Workshop Showcase */}
         <WhyChooseUs
           lang={lang}
           selectedCity={selectedCity}
           onOpenBooking={() => setBookingModalOpen(true)}
         />
 
-        {/* 8. Verified Google Reviews (928+ Reviews on GMB Profile) */}
         <GoogleReviews lang={lang} selectedCity={selectedCity} />
 
-        {/* 9. Native Android App Download Showcase */}
-        <AppDownloadShowcase />
-
-        {/* 10. Instagram Video Reels Hub & ₹100 Follower Discount */}
-        <InstagramReelsSection
-          lang={lang}
-          onApplyCoupon={() => {
-            setBookingModalOpen(true);
-          }}
-        />
-
-        {/* 11. Annual Maintenance Contracts (AMC) */}
-        <CommercialAMC
-          lang={lang}
+        <AppDownloadShowcase
           selectedCity={selectedCity}
-          onOpenBooking={() => setBookingModalOpen(true)}
+          onApplyCoupon={() => setBookingModalOpen(true)}
         />
 
-        {/* 12. Technician Partner Network */}
-        <PartnerNetwork lang={lang} selectedCity={selectedCity} />
-
-        {/* 13. Frequently Asked Questions (FAQ) */}
         <FAQSection selectedCity={selectedCity} />
       </main>
 
-      {/* Modern Footer */}
       <Footer
         lang={lang}
         selectedCity={selectedCity}
@@ -270,7 +212,6 @@ export function App() {
         onOpenPortals={() => setPortalsModalOpen(true)}
       />
 
-      {/* Mobile Sticky Navigation Bar */}
       <MobileStickyBar
         lang={lang}
         selectedCity={selectedCity}
@@ -279,45 +220,45 @@ export function App() {
         onOpenBooking={() => {
           setPreSelectedService(null);
           setPreSelectedPrice(undefined);
+          setPreFilledContact(null);
           setBookingModalOpen(true);
         }}
-        onOpenPortals={() => setPortalsModalOpen(true)}
         onOpenQr={() => setQrModalOpen(true)}
+        onOpenPortals={() => setPortalsModalOpen(true)}
       />
 
-      {/* Smart QR Code AC Sticker Modal */}
-      <QRCodeStickerModal
-        isOpen={qrModalOpen}
-        onClose={() => setQrModalOpen(false)}
-      />
-
-      {/* Customer & Partner Management Hub Modal */}
-      <PortalHubModal
-        isOpen={portalsModalOpen}
-        onClose={() => setPortalsModalOpen(false)}
-        selectedCity={selectedCity}
-      />
-
-      {/* 3-Step Booking Modal */}
       <BookingModal
         isOpen={bookingModalOpen}
         onClose={() => setBookingModalOpen(false)}
-        lang={lang}
         selectedCity={selectedCity}
         onSelectCity={handleSelectCity}
         preSelectedService={preSelectedService}
         preSelectedQuantity={preSelectedQuantity}
         preSelectedPrice={preSelectedPrice}
         preFilledContact={preFilledContact}
-        onOpenPortals={() => setPortalsModalOpen(true)}
+        onOpenPortals={() => {
+          setBookingModalOpen(false);
+          setPortalsModalOpen(true);
+        }}
+        lang={lang}
       />
 
-      {/* First-Visit & Instant City Selection Gateway Modal */}
+      <QRCodeStickerModal
+        isOpen={qrModalOpen}
+        onClose={() => setQrModalOpen(false)}
+      />
+
+      <PortalHubModal
+        isOpen={portalsModalOpen}
+        onClose={() => setPortalsModalOpen(false)}
+        selectedCity={selectedCity}
+      />
+
       <CitySelectModal
         isOpen={cityModalOpen}
-        onClose={() => setCityModalOpen(false)}
         selectedCity={selectedCity}
         onSelectCity={handleSelectCity}
+        onClose={() => setCityModalOpen(false)}
       />
     </div>
   );

@@ -1,20 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Phone, 
-  MessageSquare, 
-  ShieldCheck, 
-  Menu, 
+import {
+  Phone,
+  Menu,
   X,
   MapPin,
   ChevronDown,
   Check,
-  Smartphone,
-  Star,
-  ExternalLink,
-  Wrench,
-  Sparkles
+  QrCode,
+  ClipboardList,
+  ArrowUpRight
 } from 'lucide-react';
-import { Language, TRANSLATIONS } from '../data/translations';
+import { Language } from '../data/translations';
 import { CityId, CITIES_DATA } from '../data/citiesData';
 
 interface HeaderProps {
@@ -28,7 +24,6 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  lang,
   selectedCity,
   onSelectCity,
   onOpenBooking,
@@ -39,11 +34,9 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  
-  const t = TRANSLATIONS[lang];
+
   const cityConfig = CITIES_DATA[selectedCity];
 
-  // Close city dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -54,334 +47,196 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const navLinks = [
+    { href: '#services', label: 'Services & Rates' },
+    { href: '#why-us', label: 'Workshop' },
+    { href: '#reviews', label: 'Reviews' },
+    { href: '#mobile-app', label: 'Mobile Apps' },
+    { href: '#faq', label: 'FAQ' }
+  ];
+
   return (
-    <header className="sticky top-0 z-50 bg-[#0B0F19]/95 backdrop-blur-xl border-b border-white/10 text-white shadow-xl transition-all">
-      {/* 1. Slim Executive Top Announcement Bar */}
-      <div className="bg-[#060911] text-slate-300 border-b border-white/5 text-[11px] font-medium py-1.5 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          {/* Left Live Dispatch Announcement */}
-          <div className="flex items-center gap-2 truncate">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
-            <span className="font-semibold text-slate-200 tracking-wide truncate">
-              {selectedCity === 'kadapa'
-                ? '⚡ 100% Kadapa District Doorstep Service • Master Specialist Shaik Sameer'
-                : '⚡ Bangalore Doorstep Service • Kammanahalli Branch Hub (Express 60-Min Dispatch)'}
-            </span>
-          </div>
-
-          {/* Right Highlights & Direct Helpline */}
-          <div className="hidden sm:flex items-center gap-4 shrink-0 text-slate-400 text-xs">
-            <a
-              href="https://www.reviewsmart.online/r/as-refrigeration"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 hover:text-amber-400 transition"
-              title="928+ Verified Reviews"
-            >
-              <div className="flex items-center text-amber-400">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              </div>
-              <span className="font-bold text-slate-200">4.9★</span>
-              <span>(928+ Google Reviews)</span>
-            </a>
-
-            <span className="text-white/20">|</span>
-
-            <a
-              href="https://www.instagram.com/asrefrigerations.kadapa/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden lg:flex items-center gap-1 hover:text-red-400 transition"
-            >
-              <span>📸 Follow @asrefrigerations.kadapa</span>
-            </a>
-
-            <span className="hidden lg:inline text-white/20">|</span>
-
-            <a
-              href={`tel:${cityConfig.phone}`}
-              className="flex items-center gap-1.5 text-slate-300 hover:text-white transition font-bold"
-            >
-              <Phone className="w-3.5 h-3.5 text-red-400" />
-              <span>24/7 Helpline: {cityConfig.phone}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Main Executive Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4 lg:gap-6 w-full">
-          
-          {/* Left: Brand Identity & City Selector */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <a href="#" className="flex items-center gap-2 sm:gap-3 group focus:outline-none shrink-0">
-              {/* Official Brand Logo */}
-              <div className="h-9 sm:h-12 w-auto flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                <img
-                  src="/as-logo.png"
-                  alt="AS Refrigerations Official Logo"
-                  className="h-9 sm:h-12 w-auto object-contain drop-shadow-[0_2px_10px_rgba(239,68,68,0.25)]"
-                />
-              </div>
-
-              {/* Brand Typography */}
-              <div className="flex flex-col text-left shrink-0">
-                <div className="flex items-center">
-                  <span className="text-base sm:text-2xl font-black tracking-tight text-white group-hover:text-red-400 transition flex items-center leading-none whitespace-nowrap">
-                    AS <span className="text-red-500 ml-1">REFRIGERATIONS</span>
-                  </span>
-                </div>
-                <span className="hidden sm:flex text-[10px] sm:text-[11px] font-semibold text-slate-400 tracking-wide mt-1 items-center gap-1.5 whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  {selectedCity === 'kadapa' 
-                    ? "Kadapa's #1 Doorstep Service • Est. 2014" 
-                    : "Bangalore Hub (Kammanahalli) • 60-Min Express"}
+    <header className="sticky top-0 z-50 bg-[#FAF9F6]/92 backdrop-blur-md border-b border-[#E6E3DC] text-[#111318] transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-[72px] gap-3">
+          {/* Left: Brand Mark + City Switcher */}
+          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+            <a href="#" className="flex items-center gap-2.5 group shrink-0 focus:outline-none">
+              <img
+                src="/as-logo-square.png"
+                alt="AS Refrigerations"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-[#E6E3DC] shadow-2xs"
+              />
+              <div className="flex flex-col text-left leading-none">
+                <span className="text-[15px] sm:text-[17px] font-extrabold tracking-[-0.02em] text-[#111318] whitespace-nowrap">
+                  AS <span className="text-[#C81E1E]">Refrigerations</span>
+                </span>
+                <span className="hidden sm:block text-[11px] font-medium text-[#525866] mt-1 whitespace-nowrap">
+                  Est. 2014 · Doorstep AC &amp; Appliance Care
                 </span>
               </div>
             </a>
 
-            {/* City Hub Selector - Visible on BOTH Mobile and Desktop */}
-            <button
-              onClick={() => {
-                if (onOpenCityModal) {
-                  onOpenCityModal();
-                } else {
-                  setCityDropdownOpen(!cityDropdownOpen);
-                }
-              }}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-red-500/50 text-slate-100 transition-all text-[11px] sm:text-xs font-extrabold cursor-pointer shrink-0 active:scale-95 shadow-sm"
-              title="Click to switch city (Kadapa / Bangalore)"
-            >
-              <MapPin className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-red-500 shrink-0" />
-              <span className="font-extrabold text-white tracking-wide">{cityConfig.name}</span>
-              <ChevronDown className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-slate-400 shrink-0" />
-            </button>
+            {/* City Selector Pill */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenCityModal) {
+                    onOpenCityModal();
+                  } else {
+                    setCityDropdownOpen((v) => !v);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-[#E6E3DC] hover:border-[#111318]/40 text-xs font-semibold text-[#111318] transition cursor-pointer craft-pill-press"
+                title="Switch service city (Kadapa / Bangalore)"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#C81E1E] shrink-0" />
+                <span>{cityConfig.name}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              </button>
+
+              {cityDropdownOpen && !onOpenCityModal && (
+                <div className="absolute left-0 mt-2 w-60 bg-white rounded-xl border border-[#E6E3DC] shadow-lg p-1.5 z-50 animate-fadeIn">
+                  {(['kadapa', 'bangalore'] as CityId[]).map((cid) => {
+                    const cfg = CITIES_DATA[cid];
+                    const active = cid === selectedCity;
+                    return (
+                      <button
+                        key={cid}
+                        type="button"
+                        onClick={() => {
+                          onSelectCity(cid);
+                          setCityDropdownOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left text-xs transition cursor-pointer ${
+                          active ? 'bg-[#F3F1EB] font-bold text-[#111318]' : 'text-[#525866] hover:bg-[#FAF9F6]'
+                        }`}
+                      >
+                        <div>
+                          <div className="font-semibold text-[#111318]">{cfg.name}</div>
+                          <div className="text-[11px] text-[#64748B]">{cfg.state}</div>
+                        </div>
+                        {active && <Check className="w-4 h-4 text-[#C81E1E]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Center: Clean & Professional Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-semibold text-slate-300">
-            <a 
-              href="#services" 
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition"
-            >
-              Services
-            </a>
-            <a 
-              href="#calculator" 
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition"
-            >
-              Pricing
-            </a>
-            <a
-              href="#mobile-app"
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition flex items-center gap-1.5"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Android App</span>
-              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Play Store</span>
-            </a>
-            <a
-              href="#partners"
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition flex items-center gap-1.5"
-            >
-              <span>Join as Partner</span>
-            </a>
-            <button
-              onClick={onOpenPortals}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-              title="Track your active service booking and technician live status"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Track Booking</span>
-            </button>
+          {/* Center: Clean Editorial Navigation */}
+          <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="text-[13px] font-semibold text-[#525866] hover:text-[#111318] transition-colors whitespace-nowrap"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
-          {/* Right: Hotline & Primary Booking CTA */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {/* Quick Hotline Pill for Desktop */}
+          {/* Right: Direct Helpline, Track Order & Primary CTA */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <a
-              href={`tel:${cityConfig.phone}`}
-              className="hidden xl:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white transition group"
-              title={`Call ${cityConfig.name} Hotline directly`}
+              href={`tel:+${cityConfig.phoneRaw}`}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold text-[#111318] hover:bg-[#F3F1EB] transition font-mono-num whitespace-nowrap"
+              title={`Call ${cityConfig.name} dispatch desk`}
             >
-              <div className="w-7 h-7 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 group-hover:bg-red-500 group-hover:text-white transition">
-                <Phone className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-left leading-tight">
-                <div className="text-[9px] text-slate-400 uppercase font-black tracking-wider">{cityConfig.name} Hotline</div>
-                <div className="font-extrabold text-xs text-white group-hover:text-red-400 transition">{cityConfig.phone}</div>
-              </div>
+              <Phone className="w-3.5 h-3.5 text-[#C81E1E]" />
+              <span>{cityConfig.phone}</span>
             </a>
 
-            {/* Primary High-Impact Booking CTA Button */}
             <button
-              onClick={onOpenBooking}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-xs sm:text-sm px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-xl shadow-lg shadow-red-600/30 transition-all cursor-pointer active:scale-95 shrink-0"
+              type="button"
+              onClick={onOpenPortals}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E6E3DC] bg-white hover:border-[#111318]/40 text-xs font-semibold text-[#111318] transition cursor-pointer craft-pill-press"
+              title="Track active booking or open technician portal"
             >
-              <span>{t.bookService}</span>
-              <span className="hidden sm:inline-block bg-white/20 text-white px-1.5 py-0.5 rounded text-[10px] font-bold">60 Min</span>
+              <ClipboardList className="w-3.5 h-3.5 text-[#525866]" />
+              <span>Track Order</span>
             </button>
 
-            {/* Mobile Hamburger Drawer Toggle - Always perfectly in view */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-white/10 text-slate-200 hover:text-white hover:bg-white/15 transition cursor-pointer lg:hidden active:scale-90 shrink-0"
-              aria-label="Toggle Navigation Menu"
+              type="button"
+              onClick={onOpenBooking}
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-[13px] font-semibold shadow-xs transition cursor-pointer craft-pill-press whitespace-nowrap"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-white" /> : <Menu className="w-5 h-5 text-white" />}
+              Book a Visit
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="lg:hidden p-2 rounded-lg border border-[#E6E3DC] bg-white text-[#111318] hover:bg-[#F3F1EB] transition cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-
         </div>
       </div>
 
-      {/* 3. Mobile Navigation Drawer (Sleek Glass Sheet) */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-white/10 bg-[#0B0F19]/98 backdrop-blur-2xl px-4 pt-4 pb-6 space-y-3 shadow-2xl text-left animate-fadeIn lg:hidden">
-          {/* Mobile City Selector Card */}
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+        <div className="lg:hidden bg-white border-t border-[#E6E3DC] px-4 py-4 space-y-3 animate-fadeIn">
+          <div className="grid grid-cols-2 gap-2">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] text-xs font-semibold text-[#111318] hover:border-[#111318]/30 transition"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="pt-2 border-t border-[#F0EDE6] flex flex-wrap items-center justify-between gap-2">
+            <a
+              href={`tel:+${cityConfig.phoneRaw}`}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#111318] font-mono-num"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#C81E1E]" />
+              <span>{cityConfig.phone}</span>
+            </a>
+
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-red-500" />
-              <div className="text-xs font-bold text-white">Active City: {cityConfig.name}</div>
-            </div>
-            <div className="flex items-center bg-black/40 border border-white/10 rounded-lg p-0.5 text-xs">
               <button
+                type="button"
                 onClick={() => {
-                  onSelectCity('kadapa');
                   setMobileMenuOpen(false);
+                  onOpenPortals();
                 }}
-                className={`px-2.5 py-1 rounded-md font-black transition ${
-                  selectedCity === 'kadapa' ? 'bg-red-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
-                }`}
+                className="px-3 py-1.5 rounded-lg bg-[#F3F1EB] text-xs font-semibold text-[#111318] cursor-pointer"
               >
-                Kadapa
+                Track / Portal
               </button>
               <button
+                type="button"
                 onClick={() => {
-                  onSelectCity('bangalore');
                   setMobileMenuOpen(false);
+                  onOpenQr();
                 }}
-                className={`px-2.5 py-1 rounded-md font-black transition ${
-                  selectedCity === 'bangalore' ? 'bg-red-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
-                }`}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E6E3DC] text-xs font-semibold text-[#525866] cursor-pointer"
               >
-                Bangalore
+                <QrCode className="w-3.5 h-3.5" />
+                <span>QR Kit</span>
               </button>
+              <a
+                href="https://www.reviewsmart.online/r/as-refrigeration"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#525866]"
+              >
+                <span>4.9★ Reviews</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
             </div>
-          </div>
-          {onOpenCityModal && (
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenCityModal();
-              }}
-              className="w-full py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-300 hover:text-white flex items-center justify-between transition cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-red-400" />
-                <span>Change City / GPS Auto-Detect</span>
-              </span>
-              <span className="text-[10px] text-red-400 font-bold">Switch Hub &rarr;</span>
-            </button>
-          )}
-
-          {/* Quick Navigation Tile Grid */}
-          <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-            <a
-              href="#services"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 hover:text-red-400 transition"
-            >
-              🛠️ Services
-            </a>
-            <a
-              href="#calculator"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 hover:text-red-400 transition"
-            >
-              💰 Price Estimator
-            </a>
-            <a
-              href="#mobile-app"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold hover:bg-emerald-500/20 transition flex items-center justify-between"
-            >
-              <span>📱 Google Play App</span>
-              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-500 text-slate-950 uppercase">PLAY STORE</span>
-            </a>
-            <a
-              href="#partners"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 font-black hover:bg-amber-500/20 transition"
-            >
-              🔧 Join Partner
-            </a>
-            <a
-              href="#reels"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 hover:text-red-400 transition"
-            >
-              📸 Work Reels
-            </a>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenPortals();
-              }}
-              className="p-3 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 font-bold hover:bg-emerald-900/60 transition text-left flex items-center justify-between cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-400" />
-                <span>🔍 Track Booking Status</span>
-              </span>
-              <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Live Radar</span>
-            </button>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenQr();
-              }}
-              className="p-3 rounded-xl bg-white/5 text-slate-200 border border-white/10 font-bold hover:bg-white/10 transition text-left cursor-pointer"
-            >
-              🏷️ QR AC Sticker
-            </button>
-            <a
-              href="#diagnostics"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 hover:text-red-400 transition"
-            >
-              🩺 Symptom Checker
-            </a>
-            <a
-              href="#faq"
-              onClick={() => setMobileMenuOpen(false)}
-              className="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 hover:text-red-400 transition"
-            >
-              ❓ FAQs
-            </a>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="pt-2 flex flex-col gap-2">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenBooking();
-              }}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-center shadow-lg shadow-red-600/30 transition cursor-pointer text-xs"
-            >
-              {t.bookService} (60 Min Doorstep)
-            </button>
-            <a
-              href={`https://wa.me/${cityConfig.phoneRaw}?text=${encodeURIComponent(`Hi AS Refrigerations ${cityConfig.name}, I need doorstep service.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 text-center text-xs shadow-md shadow-emerald-600/20 transition"
-            >
-              <MessageSquare className="w-4 h-4" />
-              Chat on WhatsApp ({cityConfig.phone})
-            </a>
           </div>
         </div>
       )}

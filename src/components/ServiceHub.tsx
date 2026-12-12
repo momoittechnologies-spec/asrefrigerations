@@ -1,0 +1,720 @@
+import React, { useState, useMemo } from 'react';
+import {
+  Wind,
+  Refrigerator,
+  Waves,
+  Zap,
+  Building2,
+  Check,
+  Clock,
+  ArrowRight,
+  Stethoscope,
+  Calculator,
+  SlidersHorizontal,
+  ShieldCheck,
+  AlertCircle
+} from 'lucide-react';
+import { ServiceItem, getServicesForCity } from '../data/servicesData';
+import { CityId, CITIES_DATA } from '../data/citiesData';
+import { Language } from '../data/translations';
+
+interface ServiceHubProps {
+  lang: Language;
+  selectedCity?: CityId;
+  activeCategory: ServiceItem['category'] | 'all';
+  onSelectCategory: (cat: ServiceItem['category'] | 'all') => void;
+  onBookService: (service: ServiceItem) => void;
+  onBookEstimatedService: (service: ServiceItem, quantity: number, total: number) => void;
+  onBookDiagnosticIssue: (service: ServiceItem, issueTitle: string) => void;
+}
+
+interface SymptomItem {
+  id: string;
+  category: 'ac' | 'fridge' | 'wm';
+  symptom: string;
+  likelyCause: string;
+  severity: 'high' | 'medium';
+  estimatedCost: string;
+  recommendedServiceId: string;
+  tip: string;
+}
+
+const SYMPTOMS: SymptomItem[] = [
+  {
+    id: 'ac-1',
+    category: 'ac',
+    symptom: 'AC running continuously but blowing warm / room-temperature air',
+    likelyCause:
+      'Low refrigerant (R-32 or R-410A) from coil/flare leak, or weak outdoor dual-run capacitor.',
+    severity: 'high',
+    estimatedCost: '₹650 – ₹3,200',
+    recommendedServiceId: 'ac-gas-32',
+    tip: 'Switch off the AC to avoid overheating the compressor motor.'
+  },
+  {
+    id: 'ac-2',
+    category: 'ac',
+    symptom: 'Water dripping or leaking inside the room from indoor unit',
+    likelyCause: 'Condensate drain line blocked with biofilm/dust, or tilted drain tray.',
+    severity: 'medium',
+    estimatedCost: '₹1,000 (Included in Jet Wash)',
+    recommendedServiceId: 'ac-water-leak',
+    tip: 'A 120-bar jet wash flushes both the evaporator coil and drain line completely.'
+  },
+  {
+    id: 'ac-3',
+    category: 'ac',
+    symptom: 'Foul smell or weak airflow from indoor blower',
+    likelyCause: 'Fungal growth, mould, and compacted dust blocking cooling coil fins.',
+    severity: 'medium',
+    estimatedCost: '₹1,200 (Foam Wash)',
+    recommendedServiceId: 'ac-foam-wash',
+    tip: 'Antibacterial foam removes microbial buildup and restores airflow efficiency.'
+  },
+  {
+    id: 'fridge-1',
+    category: 'fridge',
+    symptom: 'Freezer works fine, but lower refrigerator section stays warm',
+    likelyCause: 'Defrost heater element, bi-metal thermostat, or air damper jammed with frost.',
+    severity: 'medium',
+    estimatedCost: '₹350 visit + parts quote',
+    recommendedServiceId: 'fridge-visit',
+    tip: 'Common in double-door frost-free refrigerators; repaired doorstep in ~45 mins.'
+  },
+  {
+    id: 'fridge-2',
+    category: 'fridge',
+    symptom: 'No cooling in freezer or fridge; compressor silent or clicking',
+    likelyCause: 'Failed PTC relay/OLP starter, compressor burnout, or R134a/R600a gas leak.',
+    severity: 'high',
+    estimatedCost: '₹1,800 – ₹2,400',
+    recommendedServiceId: 'fridge-single-134',
+    tip: 'Unplug immediately if you hear repeated clicking every 3–5 minutes.'
+  },
+  {
+    id: 'wm-1',
+    category: 'wm',
+    symptom: 'Drum not spinning or motor hums with wet clothes inside',
+    likelyCause: 'Loose/snapped drive belt, weak spin capacitor, or lid switch fault.',
+    severity: 'high',
+    estimatedCost: '₹350 visit + part',
+    recommendedServiceId: 'wm-visit',
+    tip: 'Technicians carry universal drive belts and capacitors on service bikes.'
+  },
+  {
+    id: 'wm-2',
+    category: 'wm',
+    symptom: 'Water not draining out (OE / E20 error code on display)',
+    likelyCause: 'Coins or lint obstructing the coin-trap filter or blocked drain pump motor.',
+    severity: 'medium',
+    estimatedCost: '₹350 – ₹1,100',
+    recommendedServiceId: 'wm-pcb-repair',
+    tip: 'Check the lower front drain trap cap first; if clear, pump motor needs testing.'
+  }
+];
+
+const SUPPORTED_BRANDS = [
+  'Daikin',
+  'LG',
+  'Samsung',
+  'Voltas',
+  'Blue Star',
+  'Whirlpool',
+  'Hitachi',
+  'Carrier',
+  'Bosch',
+  'IFB',
+  'Godrej',
+  'O General',
+  'Panasonic',
+  'Haier'
+];
+
+export const ServiceHub: React.FC<ServiceHubProps> = ({
+  selectedCity = 'kadapa',
+  activeCategory,
+  onSelectCategory,
+  onBookService,
+  onBookEstimatedService,
+  onBookDiagnosticIssue
+}) => {
+  const cityConfig = CITIES_DATA[selectedCity];
+  const cityServices = useMemo(() => getServicesForCity(selectedCity), [selectedCity]);
+
+  const [hubMode, setHubMode] = useState<'rates' | 'diagnostics' | 'estimator'>('rates');
+  const filterCat = activeCategory;
+
+  // Diagnostics state
+  const [diagCat, setDiagCat] = useState<'ac' | 'fridge' | 'wm'>('ac');
+  const [activeSymptomId, setActiveSymptomId] = useState<string>('ac-1');
+
+  // Estimator state
+  const [estCat, setEstCat] = useState<ServiceItem['category']>('ac');
+  const estAvailable = useMemo(
+    () => cityServices.filter((s) => s.category === estCat),
+    [cityServices, estCat]
+  );
+  const [estServiceId, setEstServiceId] = useState<string>('ac-jet-wash');
+  const [estQty, setEstQty] = useState<number>(1);
+  const [addFoam, setAddFoam] = useState<boolean>(false);
+  const [addNitrogen, setAddNitrogen] = useState<boolean>(false);
+
+  const selectedEstService =
+    cityServices.find((s) => s.id === estServiceId && s.category === estCat) ||
+    estAvailable[0] ||
+    cityServices[0];
+
+  const isQuoteOnly = selectedEstService.price <= 0;
+  const estSubtotal = isQuoteOnly ? 0 : selectedEstService.price * estQty;
+  const estTotal = isQuoteOnly
+    ? 0
+    : estSubtotal + (addFoam ? 300 * estQty : 0) + (addNitrogen ? 450 * estQty : 0);
+
+  const filteredServices =
+    filterCat === 'all' ? cityServices : cityServices.filter((s) => s.category === filterCat);
+
+  const categories: { id: ServiceItem['category'] | 'all'; label: string; icon: React.ReactNode }[] = [
+    { id: 'all', label: 'All Services', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
+    { id: 'ac', label: 'Air Conditioning', icon: <Wind className="w-3.5 h-3.5" /> },
+    { id: 'fridge', label: 'Refrigerators', icon: <Refrigerator className="w-3.5 h-3.5" /> },
+    { id: 'washing_machine', label: 'Washing Machines', icon: <Waves className="w-3.5 h-3.5" /> },
+    { id: 'electrical', label: 'Geyser & Electrical', icon: <Zap className="w-3.5 h-3.5" /> },
+    { id: 'amc', label: 'Annual AMC', icon: <Building2 className="w-3.5 h-3.5" /> }
+  ];
+
+  const diagFiltered = SYMPTOMS.filter((s) => s.category === diagCat);
+  const activeSymptom =
+    SYMPTOMS.find((s) => s.id === activeSymptomId && s.category === diagCat) || diagFiltered[0];
+
+  return (
+    <>
+      {/* Clean Typographic OEM Brand Strip */}
+      <div className="bg-white border-b border-[#E6E3DC] py-4 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] shrink-0">
+            OEM Multi-Brand Specialists
+          </span>
+          <div className="flex-1 overflow-hidden w-full">
+            <div className="animate-marquee-slow items-center gap-8 sm:gap-10">
+              {[...SUPPORTED_BRANDS, ...SUPPORTED_BRANDS].map((brand, idx) => (
+                <span
+                  key={`${brand}-${idx}`}
+                  className="text-xs sm:text-[13px] font-bold tracking-wide text-[#525866] hover:text-[#111318] transition-colors whitespace-nowrap"
+                >
+                  {brand}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Unified Service Catalogue, Diagnostics & Rate Estimator */}
+      <section
+        id="services"
+        className="py-14 sm:py-20 bg-[#FAF9F6] border-b border-[#E6E3DC] scroll-mt-16"
+      >
+        <div id="calculator" className="scroll-mt-20" />
+        <div id="diagnostics" className="scroll-mt-20" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Header Row + Workbench Mode Switcher */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+            <div className="text-left max-w-2xl">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
+                {cityConfig.name} Rate Card &amp; Diagnostics
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111318] mt-1.5">
+                Transparent Rates. Zero Hidden Charges.
+              </h2>
+              <p className="text-sm sm:text-base text-[#525866] mt-2">
+                Fixed {cityConfig.name} service pricing with genuine spare parts and a 30-day warranty.
+                Inspection fee (₹{cityConfig.diagnosticFee}) is adjusted into your final bill.
+              </p>
+            </div>
+
+            {/* Clean Workbench Mode Tabs */}
+            <div className="inline-flex p-1 rounded-xl bg-[#F3F1EB] border border-[#E6E3DC] self-start lg:self-auto">
+              <button
+                type="button"
+                onClick={() => setHubMode('rates')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  hubMode === 'rates'
+                    ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
+                    : 'text-[#525866] hover:text-[#111318]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Service Rates</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHubMode('diagnostics')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  hubMode === 'diagnostics'
+                    ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
+                    : 'text-[#525866] hover:text-[#111318]'
+                }`}
+              >
+                <Stethoscope className="w-3.5 h-3.5" />
+                <span>Symptom Check</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHubMode('estimator')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  hubMode === 'estimator'
+                    ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
+                    : 'text-[#525866] hover:text-[#111318]'
+                }`}
+              >
+                <Calculator className="w-3.5 h-3.5" />
+                <span>Cost Estimator</span>
+              </button>
+            </div>
+          </div>
+
+          {/* MODE 1: SERVICE CATALOGUE */}
+          {hubMode === 'rates' && (
+            <div className="space-y-8">
+              {/* Category Filter Strip */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {categories.map((cat) => {
+                  const count =
+                    cat.id === 'all'
+                      ? cityServices.length
+                      : cityServices.filter((s) => s.category === cat.id).length;
+                  const active = filterCat === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectCategory(cat.id);
+                      }}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer border craft-pill-press ${
+                        active
+                          ? 'bg-[#111318] text-white border-[#111318]'
+                          : 'bg-white text-[#525866] border-[#E6E3DC] hover:border-[#111318]/40 hover:text-[#111318]'
+                      }`}
+                    >
+                      {cat.icon}
+                      <span>{cat.label}</span>
+                      <span
+                        className={`text-[10px] font-mono-num px-1.5 py-0.5 rounded-full ${
+                          active ? 'bg-white/15 text-white' : 'bg-[#F3F1EB] text-[#525866]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Crisp Service Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredServices.map((svc) => (
+                  <article
+                    key={svc.id}
+                    className="craft-surface craft-surface-hover rounded-2xl p-6 flex flex-col justify-between text-left"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
+                          {svc.category.replace('_', ' ')}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525866] font-mono-num">
+                          <Clock className="w-3 h-3" />
+                          {svc.duration}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-[17px] font-bold text-[#111318] leading-snug">
+                          {svc.name}
+                        </h3>
+                        {svc.popular && (
+                          <span className="px-2 py-0.5 rounded-md bg-red-50 border border-red-200 text-[10px] font-bold text-[#C81E1E] shrink-0">
+                            Popular
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-xs text-[#525866] leading-relaxed mt-2 line-clamp-2">
+                        {svc.description}
+                      </p>
+
+                      <ul className="space-y-1.5 mt-4 pt-4 border-t border-[#F0EDE6]">
+                        {svc.features.slice(0, 3).map((feat, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs text-[#334155]">
+                            <Check className="w-3.5 h-3.5 text-[#15803D] shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 pt-5 mt-5 border-t border-[#F0EDE6]">
+                      <div>
+                        <span className="text-[11px] text-[#64748B] block">
+                          {svc.price > 0 ? 'Standard Rate' : 'Inspection Quote'}
+                        </span>
+                        <span className="text-xl font-extrabold text-[#111318] font-mono-num">
+                          {svc.price > 0 ? `₹${svc.price.toLocaleString('en-IN')}` : 'On Inspection'}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onBookService(svc)}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer craft-pill-press inline-flex items-center gap-1.5 ${
+                          svc.popular
+                            ? 'bg-[#C81E1E] hover:bg-[#A91717] text-white'
+                            : 'bg-[#111318] hover:bg-[#242833] text-white'
+                        }`}
+                      >
+                        <span>Book</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {/* Clean Editorial Engineering Feature: Jet Wash Standard */}
+              <div className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#F3F1EB]">
+                  <img
+                    src="/ac-jet-wash-illustration.jpg"
+                    alt="High Pressure 120-Bar Jet Pump AC Cleaning with Waterproof Jacket"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 text-left space-y-4">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
+                    Engineering Standard · 120-Bar Jet Wash
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#111318] tracking-tight">
+                    Why AS High-Pressure Foam Jet Wash Delivers Twice the Cooling
+                  </h3>
+                  <p className="text-sm text-[#525866] leading-relaxed">
+                    Instead of wiping only outer grills, our technicians mount a waterproof service
+                    jacket, apply coil-safe antibacterial foam, and flush deep evaporator fins and
+                    drain lines at controlled pressure—zero wall stains and cooler airflow.
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1 text-xs font-semibold text-[#111318]">
+                    <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC]">
+                      Waterproof Catchment Bag
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC]">
+                      Coil &amp; Drain Tray Flushed
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] col-span-2 sm:col-span-1">
+                      Lower Electricity Draw
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODE 2: SYMPTOM CHECKER */}
+          {hubMode === 'diagnostics' && (
+            <div className="craft-surface rounded-2xl p-6 sm:p-8 text-left">
+              <div className="flex flex-wrap items-center gap-2 mb-6 pb-5 border-b border-[#F0EDE6]">
+                {[
+                  { id: 'ac', label: 'Air Conditioners', first: 'ac-1' },
+                  { id: 'fridge', label: 'Refrigerators', first: 'fridge-1' },
+                  { id: 'wm', label: 'Washing Machines', first: 'wm-1' }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setDiagCat(tab.id as 'ac' | 'fridge' | 'wm');
+                      setActiveSymptomId(tab.first);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border ${
+                      diagCat === tab.id
+                        ? 'bg-[#111318] text-white border-[#111318]'
+                        : 'bg-[#FAF9F6] text-[#525866] border-[#E6E3DC] hover:text-[#111318]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Symptom list */}
+                <div className="lg:col-span-5 space-y-2.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-2">
+                    Select what you observe
+                  </div>
+                  {diagFiltered.map((item) => {
+                    const selected = activeSymptom.id === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveSymptomId(item.id)}
+                        className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                          selected
+                            ? 'bg-[#FAF9F6] border-[#111318] text-[#111318]'
+                            : 'bg-white border-[#E6E3DC] text-[#525866] hover:border-[#111318]/40'
+                        }`}
+                      >
+                        {item.symptom}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Diagnosis report */}
+                <div className="lg:col-span-7 bg-[#FAF9F6] border border-[#E6E3DC] rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold ${
+                        activeSymptom.severity === 'high'
+                          ? 'bg-red-50 text-[#C81E1E] border border-red-200'
+                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      }`}
+                    >
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      {activeSymptom.severity === 'high' ? 'Priority Inspection' : 'Standard Service'}
+                    </span>
+
+                    <span className="text-sm font-extrabold text-[#111318] font-mono-num">
+                      Est. {activeSymptom.estimatedCost}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
+                      Likely Technical Cause
+                    </div>
+                    <p className="text-sm sm:text-base font-semibold text-[#111318] mt-1">
+                      {activeSymptom.likelyCause}
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E6E3DC] text-xs text-[#525866] flex items-start gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-[#111318]">Technician Tip:</strong> {activeSymptom.tip}
+                    </span>
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-[#525866]">
+                      ₹{cityConfig.diagnosticFee} inspection fee waived when you proceed.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const svc =
+                          cityServices.find((s) => s.id === activeSymptom.recommendedServiceId) ||
+                          cityServices[0];
+                        onBookDiagnosticIssue(svc, activeSymptom.symptom);
+                      }}
+                      className="px-5 py-2.5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <span>Book Recommended Fix</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODE 3: MULTI-UNIT ESTIMATOR */}
+          {hubMode === 'estimator' && (
+            <div className="craft-surface rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 text-left">
+              <div className="lg:col-span-7 p-6 sm:p-8 space-y-6">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-2">
+                    1. Appliance Category
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#F3F1EB] p-1 rounded-xl border border-[#E6E3DC]">
+                    {[
+                      { id: 'ac', label: 'AC' },
+                      { id: 'fridge', label: 'Fridge' },
+                      { id: 'washing_machine', label: 'Washer' },
+                      { id: 'electrical', label: 'Electrical' }
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          const cat = tab.id as ServiceItem['category'];
+                          setEstCat(cat);
+                          const first = cityServices.find((s) => s.category === cat);
+                          if (first) setEstServiceId(first.id);
+                        }}
+                        className={`py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                          estCat === tab.id
+                            ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
+                            : 'text-[#525866] hover:text-[#111318]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-2">
+                    2. Choose Service Package
+                  </label>
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {estAvailable.map((svc) => (
+                      <label
+                        key={svc.id}
+                        className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${
+                          selectedEstService.id === svc.id
+                            ? 'bg-[#FAF9F6] border-[#111318]'
+                            : 'bg-white border-[#E6E3DC] hover:border-[#111318]/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="radio"
+                            name="hub-estimator-service"
+                            checked={selectedEstService.id === svc.id}
+                            onChange={() => setEstServiceId(svc.id)}
+                            className="w-4 h-4 accent-[#C81E1E]"
+                          />
+                          <div>
+                            <div className="text-sm font-semibold text-[#111318]">{svc.name}</div>
+                            <div className="text-xs text-[#525866]">{svc.duration}</div>
+                          </div>
+                        </div>
+                        <span className="text-sm font-bold text-[#111318] font-mono-num">
+                          {svc.price > 0 ? `₹${svc.price}` : 'Quote'}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#F0EDE6]">
+                  <div>
+                    <div className="text-xs font-bold text-[#111318]">Number of Units</div>
+                    <div className="text-[11px] text-[#525866]">
+                      Servicing multiple units in one visit saves time
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-3 bg-[#F3F1EB] px-2 py-1 rounded-xl border border-[#E6E3DC]">
+                    <button
+                      type="button"
+                      onClick={() => setEstQty((q) => Math.max(1, q - 1))}
+                      className="w-8 h-8 rounded-lg bg-white border border-[#E6E3DC] font-bold text-[#111318] cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span className="w-6 text-center text-sm font-bold font-mono-num">
+                      {estQty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setEstQty((q) => Math.min(20, q + 1))}
+                      className="w-8 h-8 rounded-lg bg-white border border-[#E6E3DC] font-bold text-[#111318] cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                {estCat === 'ac' && !isQuoteOnly && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="flex items-center justify-between p-3 rounded-xl border border-[#E6E3DC] cursor-pointer text-xs">
+                      <span className="font-semibold text-[#111318]">Antibacterial Foam (+₹300/u)</span>
+                      <input
+                        type="checkbox"
+                        checked={addFoam}
+                        onChange={(e) => setAddFoam(e.target.checked)}
+                        className="w-4 h-4 accent-[#C81E1E]"
+                      />
+                    </label>
+                    <label className="flex items-center justify-between p-3 rounded-xl border border-[#E6E3DC] cursor-pointer text-xs">
+                      <span className="font-semibold text-[#111318]">Nitrogen Leak Test (+₹450/u)</span>
+                      <input
+                        type="checkbox"
+                        checked={addNitrogen}
+                        onChange={(e) => setAddNitrogen(e.target.checked)}
+                        className="w-4 h-4 accent-[#C81E1E]"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+
+              {/* Live Summary Pane */}
+              <div className="lg:col-span-5 bg-[#111318] text-white p-6 sm:p-8 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                    Estimated Invoice Summary
+                  </div>
+                  <h3 className="text-lg font-bold text-white">{selectedEstService.name}</h3>
+
+                  <div className="space-y-2.5 pt-4 border-t border-white/10 text-xs">
+                    <div className="flex justify-between text-slate-300">
+                      <span>Base Rate × {estQty}</span>
+                      <span className="font-mono-num font-semibold text-white">
+                        {isQuoteOnly ? 'On Inspection' : `₹${estSubtotal.toLocaleString('en-IN')}`}
+                      </span>
+                    </div>
+                    {addFoam && !isQuoteOnly && (
+                      <div className="flex justify-between text-slate-300">
+                        <span>Antibacterial Foam × {estQty}</span>
+                        <span className="font-mono-num font-semibold text-white">
+                          ₹{(300 * estQty).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                    {addNitrogen && !isQuoteOnly && (
+                      <div className="flex justify-between text-slate-300">
+                        <span>Nitrogen Leak Check × {estQty}</span>
+                        <span className="font-mono-num font-semibold text-white">
+                          ₹{(450 * estQty).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-emerald-400">
+                      <span>Visit Fee (₹{cityConfig.diagnosticFee})</span>
+                      <span className="font-semibold">Waived on Repair</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-6 mt-6 border-t border-white/10 space-y-4">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs text-slate-400">Estimated Total</span>
+                    <span className="text-3xl font-extrabold font-mono-num text-white">
+                      {isQuoteOnly ? 'Custom Quote' : `₹${estTotal.toLocaleString('en-IN')}`}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onBookEstimatedService(selectedEstService, estQty, estTotal)}
+                    className="w-full py-3.5 px-5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-sm font-bold transition cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <span>Book This Estimate</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+};

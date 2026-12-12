@@ -1,16 +1,16 @@
 import React from 'react';
-import { 
-  ShieldCheck, 
-  Clock, 
-  Wrench, 
-  Award, 
-  MapPin, 
-  Phone, 
-  CheckCircle2,
-  Sparkles,
-  Users
+import {
+  ShieldCheck,
+  Clock,
+  Wrench,
+  Award,
+  MapPin,
+  Check,
+  ArrowRight,
+  Building2,
+  Phone
 } from 'lucide-react';
-import { Language, TRANSLATIONS } from '../data/translations';
+import { Language } from '../data/translations';
 import { CityId, CITIES_DATA } from '../data/citiesData';
 
 interface WhyChooseUsProps {
@@ -20,202 +20,203 @@ interface WhyChooseUsProps {
 }
 
 export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
-  lang,
   selectedCity = 'kadapa',
   onOpenBooking
 }) => {
-  const t = TRANSLATIONS[lang];
   const cityConfig = CITIES_DATA[selectedCity];
 
+  const pillars = [
+    {
+      icon: <ShieldCheck className="w-4 h-4 text-[#15803D]" />,
+      title: 'Upfront Rate Card Before Work Begins',
+      desc: `Every inspection begins with a physical check using manifold gauges. You approve the exact quote before repair; the ₹${cityConfig.diagnosticFee} visit charge is waived.`
+    },
+    {
+      icon: <Wrench className="w-4 h-4 text-[#C81E1E]" />,
+      title: 'Pure Factory-Sealed Refrigerants',
+      desc: 'Zero adulterated gas blends. We pull nitrogen leak & vacuum checks before charging R-32, R-410A, R-22, R-134a, or R-600a.'
+    },
+    {
+      icon: <Award className="w-4 h-4 text-[#111318]" />,
+      title: 'Genuine OEM Spares On Board',
+      desc: 'Capacitors, relays, sensors, and drain pumps stocked directly from factory distributors so most faults finish in one visit.'
+    },
+    {
+      icon: <Clock className="w-4 h-4 text-[#111318]" />,
+      title: '30-Day Written Service Warranty',
+      desc: 'If a repaired issue recurs within 30 days, our lead technician returns and resolves the fault with zero repeat labor charge.'
+    }
+  ];
+
   return (
-    <section className="py-16 bg-slate-50 border-b border-slate-200 scroll-mt-14 w-full max-w-full overflow-hidden" id="why-us">
+    <section
+      id="why-us"
+      className="py-14 sm:py-20 bg-[#F3F1EB] border-b border-[#E6E3DC] scroll-mt-16"
+    >
       <div id="location" className="scroll-mt-20" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Top Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="text-xs font-black uppercase tracking-wider text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-200">
-            {selectedCity === 'kadapa' ? 'Flagship Hub • 10+ Years Legacy' : 'Bangalore Branch • Kammanahalli'}
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-2 tracking-tight">
-            {t.whyUsTitle}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 mt-2">
-            {selectedCity === 'kadapa' 
-              ? "Founded by Master Technician Shaik Sameer in 2014, we've serviced over 50,000+ homes, offices, and commercial establishments in Kadapa."
-              : "Bringing Shaik Sameer's 10-year proven HVAC engineering and trusted doorstep repairs to Kammanahalli, Kalyan Nagar and North-East Bangalore."}
-          </p>
-        </div>
+      <div id="amc" className="scroll-mt-20" />
 
-        {/* 2-Column Story & Workshop Presentation */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-14">
-          
-          {/* Left Column: Visual Collage with Real Images */}
-          <div className="lg:col-span-6 relative pb-6 lg:pb-0">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-4">
-                <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-white">
-                  <img
-                    src="/shop-front.jpg"
-                    alt={`${cityConfig.workshopName} - AS Refrigerations`}
-                    className="w-full h-56 sm:h-64 object-cover hover:scale-105 transition duration-300"
-                  />
-                  <div className="p-3 bg-white text-left">
-                    <div className="flex items-center justify-between">
-                      <div className="text-[11px] font-bold text-slate-500 uppercase">{cityConfig.name} Hub</div>
-                      <a
-                        href={`https://maps.google.com/?q=${cityConfig.googleMapsQuery}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[10px] font-extrabold text-red-600 hover:text-red-700 flex items-center gap-0.5"
-                      >
-                        <MapPin className="w-3 h-3" /> Map
-                      </a>
-                    </div>
-                    <div className="text-xs font-black text-slate-900">{cityConfig.workshopName}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{cityConfig.workshopAddress}</div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-red-600 text-white shadow-lg text-left">
-                  <Award className="w-8 h-8 text-amber-300 mb-2" />
-                  <div className="text-2xl font-black">928+</div>
-                  <div className="text-xs text-red-100 font-medium">Verified Google Reviews with 4.9 Star Rating</div>
-                </div>
-              </div>
-
-              <div className="space-y-4 pt-6">
-                <div className="p-4 rounded-2xl bg-slate-900 text-white shadow-lg text-left">
-                  <Users className="w-8 h-8 text-red-400 mb-2" />
-                  <div className="text-2xl font-black">50,000+</div>
-                  <div className="text-xs text-slate-400 font-medium">Doorstep Service Visits Completed Successfully</div>
-                </div>
-
-                <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-white">
-                  <img
-                    src="/sameer.jpg"
-                    alt="Master Technician Shaik Sameer"
-                    className="w-full h-56 sm:h-64 object-cover hover:scale-105 transition duration-300"
-                  />
-                  <div className="p-3 bg-white text-left">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase">Founder & Master HVAC Lead</div>
-                    <div className="text-xs font-black text-slate-900">Shaik Sameer (10+ Yrs Exp.)</div>
-                  </div>
-                </div>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 text-left">
+          <div className="max-w-2xl">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
+              {selectedCity === 'kadapa'
+                ? 'Mariapuram Flagship Workshop · Est. 2014'
+                : 'Kammanahalli Branch Hub · North-East Bangalore'}
             </div>
-
-            {/* Floating Trust Badge */}
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-xl border border-slate-200 flex items-center justify-center gap-1.5 sm:gap-2 max-w-[92vw]">
-              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 shrink-0" />
-              <span className="text-[11px] sm:text-xs font-black text-slate-900 truncate">
-                100% Certified Doorstep Service Guarantee
-              </span>
-            </div>
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111318] mt-1.5">
+              Workshop Engineering at Your Doorstep
+            </h2>
+            <p className="text-sm sm:text-base text-[#525866] mt-2">
+              {selectedCity === 'kadapa'
+                ? 'Founded by Master Technician Shaik Sameer in 2014, AS Refrigerations has completed over 50,000 home and commercial visits across Kadapa district.'
+                : 'Extending a decade of proven HVAC craftsmanship from Kadapa HQ to Kammanahalli, Kalyan Nagar, Banaswadi, and surrounding neighborhoods.'}
+            </p>
           </div>
 
-          {/* Right Column: 4 Key Service Pillars */}
-          <div className="lg:col-span-6 space-y-6 text-left">
-            <div className="space-y-3.5">
-              <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md flex items-start gap-4 ios-tap">
-                <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-                  <Clock className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900">{t.why1Title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">{t.why1Desc}</p>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md flex items-start gap-4 ios-tap">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900">{t.why2Title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">{t.why2Desc}</p>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md flex items-start gap-4 ios-tap">
-                <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                  <Award className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900">{t.why3Title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">{t.why3Desc}</p>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-[24px] bg-white border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md flex items-start gap-4 ios-tap">
-                <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                  <Wrench className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900">{t.why4Title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">{t.why4Desc}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Direct Booking Call to Action */}
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                onClick={onOpenBooking}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-sm shadow-lg shadow-red-600/25 ios-tap transition cursor-pointer"
-              >
-                Book Doorstep Visit in {cityConfig.name}
-              </button>
-
-              <a
-                href={`tel:${cityConfig.phone}`}
-                className="px-5 py-3.5 rounded-2xl border border-slate-300 hover:border-slate-400 bg-white text-slate-800 font-extrabold text-sm ios-tap transition shadow-xs"
-              >
-                Speak Directly with {cityConfig.leaderName}
-              </a>
-            </div>
-
-          </div>
-
+          <a
+            href={`https://maps.google.com/?q=${cityConfig.googleMapsQuery}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E6E3DC] hover:border-[#111318]/40 text-xs font-semibold text-[#111318] transition self-start lg:self-auto"
+          >
+            <MapPin className="w-3.5 h-3.5 text-[#C81E1E]" />
+            <span>Open {cityConfig.name} Hub on Maps</span>
+          </a>
         </div>
 
-        {/* Realistic Appliance Diagnostic Showcase Banner */}
-        <div className="mt-14 rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-6 p-6 sm:p-10 text-left space-y-4">
-              <span className="text-xs font-black uppercase tracking-wider text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-200">
-                Doorstep Technology & Tools
-              </span>
-              <h3 className="text-2xl font-black text-slate-900">
-                Precision Digital Diagnostics for Refrigerators & Washing Machines
+        {/* 2-Column Real Photography + Engineering Pillars */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Clean Real Photography Pair */}
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+            <figure className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden">
+              <div className="aspect-[4/3] overflow-hidden bg-[#E6E3DC]">
+                <img
+                  src="/shop-front.jpg"
+                  alt={`${cityConfig.workshopName} - AS Refrigerations`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="p-4 space-y-1">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
+                  {cityConfig.name} Service Center
+                </div>
+                <div className="text-sm font-bold text-[#111318] leading-snug">
+                  {cityConfig.workshopName}
+                </div>
+                <p className="text-xs text-[#525866] leading-relaxed">
+                  {cityConfig.workshopAddress}
+                </p>
+              </figcaption>
+            </figure>
+
+            <figure className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden">
+              <div className="aspect-[4/3] overflow-hidden bg-[#E6E3DC]">
+                <img
+                  src="/sameer.jpg"
+                  alt="Founder and Master HVAC Technician Shaik Sameer"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="p-4 space-y-1">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
+                  Founder &amp; Lead Engineer
+                </div>
+                <div className="text-sm font-bold text-[#111318] leading-snug">
+                  Shaik Sameer · 10+ Years
+                </div>
+                <p className="text-xs text-[#525866] leading-relaxed">
+                  Over 50,000+ completed installations, compressor overhauls, and annual AMCs.
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+
+          {/* Right: 4 Service Standards */}
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+            {pillars.map((item) => (
+              <div
+                key={item.title}
+                className="bg-white border border-[#E6E3DC] rounded-2xl p-5 space-y-2.5"
+              >
+                <div className="w-9 h-9 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] flex items-center justify-center">
+                  {item.icon}
+                </div>
+                <h3 className="text-sm font-bold text-[#111318] leading-snug">{item.title}</h3>
+                <p className="text-xs text-[#525866] leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Clean Integrated Annual Maintenance (AMC) Strip */}
+        <div className="bg-white border border-[#E6E3DC] rounded-2xl p-6 sm:p-8 text-left">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-5 space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Annual Maintenance Contracts (AMC)</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#111318] tracking-tight">
+                Residential &amp; Commercial Cooling Protection
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                We don't do guesswork or unnecessary part replacements. Our technicians carry digital manifold gauges, nitrogen pressure detectors, and motor load testers to diagnose exact issues right in your kitchen.
+              <p className="text-xs sm:text-sm text-[#525866] leading-relaxed">
+                Zero-breakdown preventive scheduling for {cityConfig.name} villas, clinics, banks,
+                retail showrooms, and educational campuses.
               </p>
-              <div className="grid grid-cols-2 gap-3 text-xs pt-2">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="font-bold text-slate-900">⚡ Digital Pressure Gauges</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Exact gram-level gas refill</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="font-bold text-slate-900">🛡️ 100% Genuine Spares</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Factory relays, valves & seals</div>
-                </div>
-              </div>
             </div>
-            <div className="lg:col-span-6 relative aspect-[16/10] overflow-hidden">
-              <img
-                src="/appliance-repair-illustration.jpg"
-                alt="Refrigerator and Washing Machine Precision Diagnostic by Certified Technician"
-                className="w-full h-full object-cover hover:scale-105 transition duration-500"
-              />
-              <div className="absolute bottom-4 right-4 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[10px] font-bold text-white border border-white/20">
-                At-Home Kitchen Diagnostics
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#15803D] uppercase tracking-wider">
+                    Home Comfort Plan
+                  </div>
+                  <div className="text-sm font-bold text-[#111318]">
+                    2 Pre-Summer Jet Washes + Priority Breakdown Support
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-[#525866]">
+                    <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                    <span>Zero consultation fee all year</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenBooking}
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-lg bg-[#111318] hover:bg-[#242833] text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  <span>Enroll Residential AMC</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#C81E1E] uppercase tracking-wider">
+                    Commercial &amp; Clinic Tier
+                  </div>
+                  <div className="text-sm font-bold text-[#111318]">
+                    Quarterly Preventive De-Scaling &amp; 60-Min SLA
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-[#525866]">
+                    <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                    <span>Dedicated lead technician &amp; GST billing</span>
+                  </div>
+                </div>
+                <a
+                  href={`tel:+${cityConfig.phoneRaw}`}
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-lg bg-white border border-[#E6E3DC] hover:border-[#111318] text-[#111318] text-xs font-semibold transition"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#C81E1E]" />
+                  <span>Request Site Inspection</span>
+                </a>
               </div>
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );

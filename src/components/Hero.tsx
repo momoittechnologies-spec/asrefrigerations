@@ -1,23 +1,18 @@
-import { GooglePlayBadge } from './GooglePlayBadge';
 import React, { useState } from 'react';
-import { 
-  Phone, 
-  MessageSquare, 
-  ShieldCheck, 
-  Star, 
-  Clock, 
-  MapPin, 
-  ArrowRight, 
-  Wrench, 
-  CheckCircle2,
-  Download,
-  Smartphone,
-  Navigation
+import {
+  Phone,
+  MapPin,
+  ArrowRight,
+  Star,
+  Clock,
+  ShieldCheck,
+  Navigation,
+  MessageSquare,
+  CheckCircle2
 } from 'lucide-react';
-import { Language, TRANSLATIONS } from '../data/translations';
-import { ServiceItem } from '../data/servicesData';
+import { Language } from '../data/translations';
+import { ServiceItem, detectCityFromLocation } from '../data/servicesData';
 import { CityId, CITIES_DATA } from '../data/citiesData';
-import { detectCityFromLocation } from '../data/servicesData';
 
 interface HeroProps {
   lang: Language;
@@ -36,90 +31,41 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({
-  lang,
   selectedCity = 'kadapa',
   onSelectCity,
   onExpressBook,
-  onOpenBooking,
-  onSelectCategory
+  onOpenBooking
 }) => {
-  const t = TRANSLATIONS[lang];
   const cityConfig = CITIES_DATA[selectedCity];
 
   const [appliance, setAppliance] = useState('AC');
-  const [issue, setIssue] = useState('Deep Jet Wash / Foam Cleaning');
-  const [area, setArea] = useState(cityConfig.localities[0]);
+  const [customIssue, setCustomIssue] = useState<string | null>(null);
+  const [customArea, setCustomArea] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [gpsDetecting, setGpsDetecting] = useState(false);
-  const [detectedToast, setDetectedToast] = useState<string | null>(null);
-  const [gpsGuideOpen, setGpsGuideOpen] = useState<boolean>(false);
-
-  const handleHeroGpsDetect = () => {
-    if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser.');
-      return;
-    }
-    setGpsDetecting(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const detected = detectCityFromLocation(undefined, lat, lng);
-        if (onSelectCity && detected !== selectedCity) {
-          onSelectCity(detected);
-        }
-
-        try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
-          if (res.ok) {
-            const data = await res.json();
-            const addr = data.address || {};
-            const rawLoc = addr.suburb || addr.neighbourhood || addr.city_district || addr.locality || '';
-            if (rawLoc) {
-              const matched = CITIES_DATA[detected].localities.find(
-                (loc) => loc.toLowerCase().includes(rawLoc.toLowerCase()) || rawLoc.toLowerCase().includes(loc.toLowerCase())
-              );
-              setArea(matched || rawLoc);
-            }
-          }
-        } catch {}
-
-        setGpsDetecting(false);
-        const cityTitle = detected === 'bangalore' ? 'Bangalore (Kammanahalli)' : 'Kadapa District';
-        setDetectedToast(`📍 Auto-switched to ${cityTitle} • Dynamic ${detected === 'bangalore' ? 'Bangalore' : 'Kadapa'} rates applied!`);
-        setTimeout(() => setDetectedToast(null), 5000);
-      },
-      () => {
-        setGpsDetecting(false);
-        setGpsGuideOpen(true);
-      },
-      { timeout: 8000, enableHighAccuracy: true }
-    );
-  };
-
-
-  // Update area when city changes
-  React.useEffect(() => {
-    setArea(cityConfig.localities[0]);
-  }, [selectedCity]);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const issueOptions: Record<string, string[]> = {
-    AC: selectedCity === 'bangalore' ? [
-      'Antibacterial Foam Wash / Master Wash',
-      'AC Not Cooling / Warm Air',
-      'Gas Leakage & Refill (R32 / R410 / R22)',
-      'Water Leakage from Indoor Unit',
-      'AC Uninstallation & New Fitting',
-      'Strange Noise / PCB Error / Power Issue'
-    ] : [
-      'Deep Jet Wash / Foam Cleaning',
-      'AC Not Cooling / Warm Air',
-      'Gas Leakage & Refill (R32 / R410 / R22)',
-      'Water Leakage from Indoor Unit',
-      'AC Uninstallation & New Fitting',
-      'Strange Noise / PCB Error / Power Issue'
-    ],
+    AC:
+      selectedCity === 'bangalore'
+        ? [
+            'Antibacterial Foam Wash / Master Wash',
+            'AC Not Cooling / Warm Air',
+            'Gas Leakage & Refill (R32 / R410 / R22)',
+            'Water Leakage from Indoor Unit',
+            'AC Uninstallation & New Fitting',
+            'Strange Noise / PCB Error / Power Issue'
+          ]
+        : [
+            'Deep Jet Wash / Foam Cleaning',
+            'AC Not Cooling / Warm Air',
+            'Gas Leakage & Refill (R32 / R410 / R22)',
+            'Water Leakage from Indoor Unit',
+            'AC Uninstallation & New Fitting',
+            'Strange Noise / PCB Error / Power Issue'
+          ],
     Refrigerator: [
       'Fridge Not Cooling / Upper Freezing Only',
       'Gas Refill / Leak Repair (R134a / R600a)',
@@ -142,12 +88,76 @@ export const Hero: React.FC<HeroProps> = ({
     ]
   };
 
-  const handleQuickSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!phone.trim()) {
-      alert('Please enter your WhatsApp phone number for technician confirmation.');
+  const activeIssues = issueOptions[appliance] || [];
+  const issue =
+    customIssue && activeIssues.includes(customIssue) ? customIssue : activeIssues[0] || '';
+  const area = customArea || cityConfig.localities[0];
+
+  const handleApplianceSwitch = (nextAppliance: string) => {
+    setAppliance(nextAppliance);
+    const firstIssue = issueOptions[nextAppliance]?.[0] || null;
+    setCustomIssue(firstIssue);
+  };
+
+  const handleHeroGpsDetect = () => {
+    if (!navigator.geolocation) {
+      setGpsStatus('Location detection is unavailable in this browser.');
       return;
     }
+    setGpsDetecting(true);
+    setGpsStatus(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const detected = detectCityFromLocation(undefined, lat, lng);
+        if (onSelectCity && detected !== selectedCity) {
+          onSelectCity(detected);
+        }
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const rawLoc =
+              addr.suburb || addr.neighbourhood || addr.city_district || addr.locality || '';
+            if (rawLoc) {
+              const matched = CITIES_DATA[detected].localities.find(
+                (loc) =>
+                  loc.toLowerCase().includes(rawLoc.toLowerCase()) ||
+                  rawLoc.toLowerCase().includes(loc.toLowerCase())
+              );
+              setCustomArea(matched || rawLoc);
+            }
+          }
+        } catch {
+          // Keep default locality on reverse geocode failure
+        }
+
+        setGpsDetecting(false);
+        setGpsStatus(
+          `Detected ${detected === 'bangalore' ? 'Bangalore (Kammanahalli)' : 'Kadapa District'} rates.`
+        );
+      },
+      () => {
+        setGpsDetecting(false);
+        setGpsStatus('Enable location permission or pick your area below.');
+      },
+      { timeout: 8000, enableHighAccuracy: true }
+    );
+  };
+
+  const handleQuickSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setFormError('Enter a valid 10-digit mobile number for technician dispatch.');
+      return;
+    }
+    setFormError(null);
     const detected = detectCityFromLocation(area);
     if (detected !== selectedCity && onSelectCity) {
       onSelectCity(detected);
@@ -157,366 +167,320 @@ export const Hero: React.FC<HeroProps> = ({
       issue,
       city: detected || selectedCity,
       area: area.trim() || cityConfig.localities[0],
-      phone,
-      name: name || 'Customer'
+      phone: phone.trim(),
+      name: name.trim() || 'Customer'
     });
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#070B14] via-[#0B1120] to-[#0E1628] text-white pt-8 pb-16 lg:py-20 border-b border-white/10">
-      {/* Subtle Architectural Grid & Ambient Layered Backdrops */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-80 pointer-events-none" />
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-[0.07] mix-blend-luminosity pointer-events-none"
-        style={{ backgroundImage: "url('/hero-ac.png')" }}
-      />
-      <div className="absolute -top-24 left-1/3 w-[520px] h-[520px] bg-sky-500/10 blur-[150px] pointer-events-none rounded-full" />
-      <div className="absolute -bottom-24 right-1/4 w-[460px] h-[460px] bg-red-600/12 blur-[140px] pointer-events-none rounded-full" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* Left Column: Value Proposition & Social Proof */}
+    <section className="bg-[#FAF9F6] border-b border-[#E6E3DC] pt-8 pb-12 sm:pt-14 sm:pb-16 lg:py-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start lg:items-center">
+          {/* Left: Editorial Headline, Proof & Visual Anchor */}
           <div className="lg:col-span-7 space-y-6 text-left">
-            {/* Top Live Dispatch Badge */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/15 backdrop-blur-md text-slate-200 text-xs sm:text-sm font-semibold tracking-wide shadow-sm">
-              <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+            {/* Eyebrow */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E6E3DC] text-xs font-semibold text-[#525866]">
+              <span className="w-2 h-2 rounded-full bg-[#15803D]" />
+              <span>
+                {selectedCity === 'kadapa'
+                  ? 'Kadapa District HQ · 60-Min Doorstep Arrival'
+                  : 'Kammanahalli Branch Hub · North-East Bangalore'}
               </span>
-              <span>Express 60-Min Doorstep Service across <strong className="text-white">{cityConfig.name}</strong></span>
             </div>
 
-            {/* Main Title */}
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-white">
+            {/* Display Heading */}
+            <h1 className="text-[2.15rem] sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#111318]">
               {selectedCity === 'kadapa' ? (
                 <>
-                  Beat The Heat With Kadapa&apos;s{' '}
-                  <span className="bg-gradient-to-r from-red-400 via-rose-500 to-amber-400 bg-clip-text text-transparent">
-                    #1 AC &amp; Appliance
-                  </span>{' '}
-                  Experts
+                  Precision AC &amp; Appliance Repair across{' '}
+                  <span className="text-[#C81E1E]">Kadapa District.</span>
                 </>
               ) : (
                 <>
                   Fast Doorstep AC &amp; Appliance Service in{' '}
-                  <span className="bg-gradient-to-r from-red-400 via-rose-500 to-amber-400 bg-clip-text text-transparent">
-                    Bangalore (Kammanahalli)
-                  </span>
+                  <span className="text-[#C81E1E]">Bangalore.</span>
                 </>
               )}
             </h1>
 
             {/* Subtitle */}
-            <p className="text-base sm:text-lg text-slate-300/95 max-w-2xl font-normal leading-relaxed">
-              {t.heroSubtitle}
+            <p className="text-base sm:text-[17px] text-[#525866] max-w-xl leading-relaxed font-normal">
+              Led by Master Technician <strong className="font-semibold text-[#111318]">Shaik Sameer</strong>{' '}
+              since 2014. High-pressure 120-bar jet wash, genuine factory-sealed refrigerants,
+              upfront rates, and a 30-day service warranty.
             </p>
 
-            {/* Key Trust Highlights Matrix */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md hover:bg-white/[0.08] hover:border-amber-400/30 transition-all duration-200 ios-tap">
-                <div className="flex items-center gap-1.5 text-amber-400 font-black text-base sm:text-lg">
-                  <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-400 shrink-0" />
-                  <span>4.9 / 5</span>
+            {/* Primary CTA Row */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#services"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#111318] hover:bg-[#242833] text-white text-sm font-semibold transition craft-pill-press"
+              >
+                <span>View Transparent Rates</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href={`tel:+${cityConfig.phoneRaw}`}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white border border-[#E6E3DC] hover:border-[#111318]/40 text-sm font-semibold text-[#111318] transition font-mono-num"
+              >
+                <Phone className="w-4 h-4 text-[#C81E1E]" />
+                <span>{cityConfig.phone}</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenBooking}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#C81E1E] hover:underline cursor-pointer"
+              >
+                <span>Full Booking Form</span>
+              </button>
+            </div>
+
+            {/* Clean Architectural Proof Strip */}
+            <div className="grid grid-cols-3 gap-4 border-y border-[#E6E3DC] py-4 max-w-xl">
+              <div>
+                <div className="flex items-center gap-1 text-lg sm:text-xl font-extrabold text-[#111318] font-mono-num">
+                  <span>4.9</span>
+                  <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">928+ Google Reviews</div>
+                <div className="text-xs text-[#525866] font-medium mt-0.5">
+                  928+ Google Reviews
+                </div>
               </div>
 
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md hover:bg-white/[0.08] hover:border-red-400/30 transition-all duration-200 ios-tap">
-                <div className="flex items-center gap-1.5 text-red-400 font-black text-base sm:text-lg">
-                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                  <span>60 Mins</span>
+              <div className="border-l border-[#E6E3DC] pl-4">
+                <div className="flex items-center gap-1.5 text-lg sm:text-xl font-extrabold text-[#111318] font-mono-num">
+                  <Clock className="w-4 h-4 text-[#C81E1E] shrink-0 hidden sm:block" />
+                  <span>60 Min</span>
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Express Dispatch</div>
+                <div className="text-xs text-[#525866] font-medium mt-0.5">
+                  Express Arrival
+                </div>
               </div>
 
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md hover:bg-white/[0.08] hover:border-emerald-400/30 transition-all duration-200 ios-tap">
-                <div className="flex items-center gap-1.5 text-emerald-400 font-black text-base sm:text-lg">
-                  <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+              <div className="border-l border-[#E6E3DC] pl-4">
+                <div className="flex items-center gap-1.5 text-lg sm:text-xl font-extrabold text-[#111318] font-mono-num">
+                  <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0 hidden sm:block" />
                   <span>30 Days</span>
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Service Warranty</div>
-              </div>
-
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md hover:bg-white/[0.08] hover:border-sky-400/30 transition-all duration-200 ios-tap">
-                <div className="flex items-center gap-1.5 text-sky-400 font-black text-base sm:text-lg">
-                  <Wrench className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                  <span>10+ Yrs</span>
+                <div className="text-xs text-[#525866] font-medium mt-0.5">
+                  Written Warranty
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">{cityConfig.leaderName} Lead</div>
               </div>
             </div>
 
-            {/* Quick Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 w-full">
-              <a
-                href={`tel:${cityConfig.phone}`}
-                className="flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 font-black text-white text-sm sm:text-base shadow-xl shadow-red-600/25 border border-red-400/30 hover:-translate-y-0.5 ios-tap transition-all text-center"
-              >
-                <Phone className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                <span className="truncate">
-                  {selectedCity === 'kadapa' ? `Call Shaik Sameer: ${cityConfig.phone}` : `Call Bangalore Hub: ${cityConfig.phone}`}
+            {/* Real Workshop & Lead Photo Anchor */}
+            <div className="flex items-center gap-3.5 pt-1">
+              <div className="flex -space-x-2 shrink-0">
+                <img
+                  src="/sameer.jpg"
+                  alt="Founder & Master Technician Shaik Sameer"
+                  className="w-11 h-11 rounded-full object-cover border-2 border-[#FAF9F6] shadow-2xs"
+                />
+                <img
+                  src="/shop-front.jpg"
+                  alt="AS Refrigerations Workshop"
+                  className="w-11 h-11 rounded-full object-cover border-2 border-[#FAF9F6] shadow-2xs"
+                />
+              </div>
+              <div className="text-xs text-[#525866] leading-snug">
+                <span className="font-bold text-[#111318] block">
+                  50,000+ Home &amp; Commercial Visits Completed
                 </span>
-              </a>
-
-              <a
-                href={`https://wa.me/${cityConfig.phoneRaw}?text=${encodeURIComponent(`Hi AS Refrigeration, I am looking for AC or Fridge service in ${cityConfig.name}.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-2xl bg-emerald-600/95 hover:bg-emerald-500 font-black text-white text-sm sm:text-base shadow-xl shadow-emerald-600/20 border border-emerald-400/30 hover:-translate-y-0.5 ios-tap transition-all text-center"
-              >
-                <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                <span>Instant WhatsApp ({cityConfig.name})</span>
-              </a>
-            </div>
-
-            {/* Assurance Points */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-300 pt-0.5">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Fixed &amp; Transparent Pricing
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 100% Genuine Refrigerants
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Pay Cash/UPI After Repair
-              </span>
-            </div>
-
-            {/* Native Mobile App VIP Loyalty Banner - Mobile-First & Desktop Optimized */}
-            <div className="pt-2">
-              <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-950/70 via-slate-900/95 to-slate-950 border border-emerald-500/35 hover:border-emerald-400/50 transition-colors shadow-2xl relative overflow-hidden text-left">
-                {/* Decorative ambient glow */}
-                <div className="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none" />
-
-                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  {/* Left: App Identity & Rating */}
-                  <div className="flex items-start sm:items-center gap-3.5">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800/90 p-1.5 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
-                      <img 
-                        src="/as-logo-square.png" 
-                        alt="AS Refrigerations App Icon" 
-                        className="w-full h-full object-cover rounded-xl"
-                        loading="eager"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-black text-white text-sm sm:text-base tracking-tight">
-                          AS Customer Android App
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-slate-950 uppercase tracking-wide shrink-0 shadow-xs">
-                          ₹100 OFF
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                        Live GPS technician arrival radar, 1-tap re-booking &amp; 0% doorstep UPI bills.
-                      </p>
-                      
-                      {/* Trust badge row */}
-                      <div className="flex items-center gap-2 mt-1.5 text-[11px] font-bold">
-                        <span className="text-amber-400">★ 4.9 (928+ reviews)</span>
-                        <span className="text-slate-600">•</span>
-                        <span className="text-emerald-400 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Google Play Official</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Touch-optimized Action Area */}
-                  <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-end gap-2.5 shrink-0 pt-2 sm:pt-0 border-t border-slate-800/80 sm:border-0 w-full sm:w-auto">
-                    <div className="w-full sm:w-auto flex justify-center">
-                      <GooglePlayBadge
-                        width="198.59px"
-                        height="57.36px"
-                        className="w-[185px] sm:w-[198.59px] h-auto aspect-[198.59/57.36] shadow-xl hover:shadow-emerald-500/20"
-                      />
-                    </div>
-                    <a
-                      href="#mobile-app"
-                      className="text-xs text-slate-400 hover:text-emerald-300 transition py-1 text-center font-bold sm:hidden"
-                    >
-                      View Features &amp; Partner APK →
-                    </a>
-                    <a
-                      href="#mobile-app"
-                      className="hidden sm:inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 text-xs font-bold transition shrink-0"
-                    >
-                      Details →
-                    </a>
-                  </div>
-                </div>
+                <span>
+                  {selectedCity === 'kadapa'
+                    ? 'Mariapuram Workshop · 36+ Kadapa Mandals Covered'
+                    : 'Kammanahalli Hub · Kalyan Nagar, Banaswadi & HBR'}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: 30-Second Express Booking Card */}
+          {/* Right: Crisp Express Booking Workbench */}
           <div className="lg:col-span-5">
-            <div className="relative bg-[#0F1624]/95 border border-white/15 ring-1 ring-white/5 rounded-[28px] p-6 sm:p-7 shadow-[0_24px_80px_-15px_rgba(0,0,0,0.75)] backdrop-blur-2xl text-left">
-              {/* Top subtle gradient highlight bar */}
-              <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-red-500/80 to-transparent rounded-full" />
-
-              <div className="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-black uppercase tracking-wider shadow-lg shadow-red-600/30 flex items-center gap-1.5 border border-red-400/30">
-                <Clock className="w-3.5 h-3.5" />
-                <span>Fast Dispatch</span>
-              </div>
-
-              <div className="mb-5">
-                <h3 className="text-xl font-black text-white flex items-center gap-2 tracking-tight">
-                  <span>{t.instantBookHeading}</span>
-                </h3>
-                <p className="text-xs text-slate-300 mt-1 font-medium">
-                  {t.instantBookSub}
-                </p>
-              </div>
-
-              <form onSubmit={handleQuickSubmit} className="space-y-3.5">
-                {/* Step 1: Appliance Tabs */}
+            <div className="craft-surface rounded-2xl p-5 sm:p-7 text-left">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#F0EDE6]">
                 <div>
-                  <label className="block text-[11px] font-extrabold text-slate-300 uppercase tracking-wider mb-1.5">
-                    1. Select Appliance
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#111318] tracking-tight">
+                    Book a Doorstep Visit
+                  </h2>
+                  <p className="text-xs text-[#525866] mt-0.5">
+                    Inspection fee <span className="font-mono-num font-bold text-[#111318]">₹{cityConfig.diagnosticFee}</span> waived upon repair approval.
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-md bg-[#F3F1EB] text-[11px] font-bold text-[#111318] font-mono-num shrink-0">
+                  {cityConfig.name}
+                </span>
+              </div>
+
+              <form onSubmit={handleQuickSubmit} className="space-y-4 pt-4">
+                {/* Appliance Segmented Pills */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-1.5">
+                    1. Appliance
                   </label>
-                  <div className="grid grid-cols-4 gap-1.5 bg-[#080C14] p-1.5 rounded-2xl border border-slate-800">
-                    {(['AC', 'Refrigerator', 'Washing Machine', 'Electrical'] as const).map((item) => (
-                      <button
-                        type="button"
-                        key={item}
-                        onClick={() => {
-                          setAppliance(item);
-                          setIssue(issueOptions[item][0]);
-                        }}
-                        className={`py-2 px-1 text-xs font-bold rounded-xl transition-all text-center cursor-pointer ios-tap ${
-                          appliance === item
-                            ? 'bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-md shadow-red-600/25 font-black'
-                            : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                        }`}
-                      >
-                        {item === 'AC' ? '❄️ AC' : item === 'Refrigerator' ? '🧊 Fridge' : item === 'Washing Machine' ? '🧺 Wash' : '⚡ Elect'}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-4 gap-1 bg-[#F3F1EB] p-1 rounded-xl border border-[#E6E3DC]">
+                    {['AC', 'Refrigerator', 'Washing Machine', 'Electrical'].map((item) => {
+                      const active = appliance === item;
+                      const shortLabel =
+                        item === 'Washing Machine' ? 'Washer' : item === 'Refrigerator' ? 'Fridge' : item;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => handleApplianceSwitch(item)}
+                          className={`py-2 px-1.5 rounded-lg text-xs font-semibold transition cursor-pointer truncate ${
+                            active
+                              ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
+                              : 'text-[#525866] hover:text-[#111318]'
+                          }`}
+                        >
+                          {shortLabel}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Step 2: Issue Dropdown */}
+                {/* Issue Select */}
                 <div>
-                  <label className="block text-[11px] font-extrabold text-slate-300 uppercase tracking-wider mb-1.5">
-                    2. Select Problem / Required Service
+                  <label
+                    htmlFor="hero-issue"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-1.5"
+                  >
+                    2. Service or Issue
                   </label>
                   <select
+                    id="hero-issue"
                     value={issue}
-                    onChange={(e) => setIssue(e.target.value)}
-                    className="w-full bg-[#080C14] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
+                    onChange={(e) => setCustomIssue(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6E3DC] focus:border-[#111318] focus:outline-none text-sm font-medium text-[#111318]"
                   >
-                    {issueOptions[appliance]?.map((opt) => (
-                      <option key={opt} value={opt} className="bg-slate-900 text-white">
+                    {(issueOptions[appliance] || []).map((opt) => (
+                      <option key={opt} value={opt}>
                         {opt}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                {/* Step 3: Smart Locality / GPS Field */}
+                {/* Locality + GPS Detect */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">
-                      3. Doorstep Landmark ({cityConfig.name})
+                    <label
+                      htmlFor="hero-area"
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#525866]"
+                    >
+                      3. Locality in {cityConfig.name}
                     </label>
-                    <span className="text-[10px] text-slate-400 font-medium">Type Colony or 1-Tap GPS</span>
-                  </div>
-
-                  {detectedToast && (
-                    <div className="mb-2 p-2 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold flex items-center gap-1.5">
-                      <span>✓</span>
-                      <span>{detectedToast}</span>
-                    </div>
-                  )}
-
-                  <div className="relative flex items-center">
-                    <MapPin className="w-4 h-4 text-red-500 absolute left-3 pointer-events-none" />
-                    <input
-                      type="text"
-                      list="hero-locality-suggestions"
-                      required
-                      placeholder="e.g. Flat 302, Near Church / Main Road"
-                      value={area}
-                      onChange={(e) => setArea(e.target.value)}
-                      className="w-full bg-[#080C14] border border-slate-700/80 rounded-xl pl-9 pr-24 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
-                    />
-                    <datalist id="hero-locality-suggestions">
-                      {cityConfig.localities.map((ar) => (
-                        <option key={ar} value={ar} />
-                      ))}
-                    </datalist>
-
                     <button
                       type="button"
                       onClick={handleHeroGpsDetect}
                       disabled={gpsDetecting}
-                      className="absolute right-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/45 text-emerald-300 border border-emerald-500/40 text-[11px] font-black transition cursor-pointer flex items-center gap-1 active:scale-95 disabled:opacity-50"
-                      title="Fetch current location via GPS"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C81E1E] hover:underline cursor-pointer disabled:opacity-50"
                     >
-                      <Navigation className={`w-3 h-3 ${gpsDetecting ? 'animate-spin' : ''}`} />
-                      <span>{gpsDetecting ? 'Detecting...' : 'Auto GPS'}</span>
+                      <Navigation className="w-3 h-3" />
+                      <span>{gpsDetecting ? 'Detecting...' : 'Auto-detect GPS'}</span>
                     </button>
                   </div>
+
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <select
+                      id="hero-area"
+                      value={cityConfig.localities.includes(area) ? area : '__custom__'}
+                      onChange={(e) => {
+                        if (e.target.value !== '__custom__') setCustomArea(e.target.value);
+                      }}
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E6E3DC] focus:border-[#111318] focus:outline-none text-sm font-medium text-[#111318]"
+                    >
+                      {!cityConfig.localities.includes(area) && (
+                        <option value="__custom__">{area}</option>
+                      )}
+                      {cityConfig.localities.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {gpsStatus && (
+                    <p className="text-[11px] font-medium text-[#15803D] mt-1 flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
+                      <span>{gpsStatus}</span>
+                    </p>
+                  )}
                 </div>
 
-                {/* Step 4: Name & WhatsApp Phone */}
+                {/* Phone & Name */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-extrabold text-slate-300 uppercase tracking-wider mb-1.5">
+                    <label
+                      htmlFor="hero-phone"
+                      className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-1.5"
+                    >
+                      Mobile Number *
+                    </label>
+                    <input
+                      id="hero-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="10-digit WhatsApp no."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6E3DC] focus:border-[#111318] focus:outline-none text-sm font-medium text-[#111318] font-mono-num placeholder:font-sans placeholder:text-[#94A3B8]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="hero-name"
+                      className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-1.5"
+                    >
                       Your Name
                     </label>
                     <input
+                      id="hero-name"
                       type="text"
-                      placeholder="e.g. Ramesh Reddy"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full bg-[#080C14] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-extrabold text-slate-300 uppercase tracking-wider mb-1.5">
-                      WhatsApp Number <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="e.g. 98765 43210"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full bg-[#080C14] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
+                      placeholder="Optional"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6E3DC] focus:border-[#111318] focus:outline-none text-sm font-medium text-[#111318] placeholder:text-[#94A3B8]"
                     />
                   </div>
                 </div>
 
-                {/* Submit Express Button */}
+                {formError && (
+                  <p className="text-xs font-semibold text-[#C81E1E]">{formError}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-sm sm:text-base shadow-xl shadow-red-600/30 border border-red-400/20 flex items-center justify-center gap-2 cursor-pointer ios-tap transition-all mt-1"
+                  className="w-full py-3.5 px-5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-sm font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-2 craft-pill-press"
                 >
-                  <span>Confirm Doorstep Booking</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <span>Confirm 60-Min Slot</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
 
-                {/* Single Clean Doorstep Visiting Fee & No-Advance Guarantee */}
-                <div className="p-3 rounded-xl bg-amber-500/[0.08] border border-amber-500/25 flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span className="text-[11px] font-medium text-amber-100/90 leading-snug">
-                      No advance needed • Visit fee <strong className="text-white font-bold">₹{cityConfig.diagnosticFee}</strong>
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-extrabold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-md border border-amber-500/35 shrink-0">
-                    100% Waived in Bill
-                  </span>
+                <div className="flex items-center justify-between pt-1 text-xs text-[#525866]">
+                  <span>Pay only after satisfaction via UPI / Cash</span>
+                  <a
+                    href={`https://wa.me/${cityConfig.whatsappNumber}?text=${encodeURIComponent(
+                      `Hi AS Refrigerations (${cityConfig.name}), I need service for my ${appliance}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#15803D] hover:underline shrink-0"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
                 </div>
               </form>
             </div>
           </div>
-
         </div>
       </div>
     </section>
