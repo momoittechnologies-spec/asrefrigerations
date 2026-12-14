@@ -1,20 +1,18 @@
 import React, { useState } from 'react';
-import { 
-  MapPin, 
-  Check, 
-  Navigation, 
-  Phone, 
-  Building2, 
-  Sparkles, 
-  X, 
+import {
+  MapPin,
+  Check,
+  Navigation,
+  Phone,
+  Building2,
+  X,
   ChevronRight,
   ShieldCheck,
   Zap,
-  Download,
   Smartphone
 } from 'lucide-react';
-import { CityId, CITIES_DATA } from '../data/citiesData';
-import { detectCityFromLocation } from '../data/servicesData';
+import { CityId } from '../data/citiesData';
+import { resolveReverseGeocodedLocation } from '../services/geoLocation';
 
 interface CitySelectModalProps {
   isOpen: boolean;
@@ -48,192 +46,209 @@ export const CitySelectModal: React.FC<CitySelectModalProps> = ({
     setGpsError(null);
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const detected = detectCityFromLocation(
-          undefined,
-          position.coords.latitude,
-          position.coords.longitude
-        );
-        setDetecting(false);
-        handleSelect(detected);
+      async (position) => {
+        try {
+          const geo = await resolveReverseGeocodedLocation(
+            position.coords.latitude,
+            position.coords.longitude
+          );
+          setDetecting(false);
+          handleSelect(geo.city);
+        } catch {
+          setDetecting(false);
+          setGpsError('Could not detect city. Please select your hub below.');
+        }
       },
-      (error) => {
+      () => {
         setDetecting(false);
-        setGpsError('Could not detect location. Please select your city manually below.');
+        setGpsError('Location permission denied. Please select your city manually below.');
       },
-      { timeout: 8000 }
+      { timeout: 10000, enableHighAccuracy: true }
     );
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div 
-        className="relative w-full max-w-xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/60 backdrop-blur-sm animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-xl bg-white border border-[#E5E7EB] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Glow Header Accent */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-red-600 via-rose-500 to-red-600" />
-
-        {/* Close Button (only if user already has a selected city) */}
+        {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer z-10"
-          aria-label="Close"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F5F5F7] hover:bg-[#E5E7EB] text-[#525866] hover:text-[#0F172A] transition flex items-center justify-center cursor-pointer z-10"
+          aria-label="Close city selector"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Modal Header */}
-        <div className="p-6 sm:p-8 pb-4 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-black uppercase tracking-wider mb-3">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Doorstep Service Hub</span>
+        <div className="p-6 sm:p-7 pb-4 text-left border-b border-[#E5E7EB]">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F5F7] border border-[#E5E7EB] text-[#C81E1E] text-[11px] font-bold uppercase tracking-wider mb-2.5">
+            <MapPin className="w-3 h-3" />
+            <span>Select Service Location</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Select Your City / ప్రాంతాన్ని ఎంచుకోండి
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-[-0.025em]">
+            Where do you need service?
           </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-2 max-w-md mx-auto">
-            Choose your location to unlock accurate local rates, verified technician arrival in 60 mins, and local branch helpline.
+          <p className="text-[#525866] text-xs sm:text-sm mt-1">
+            Switch between Kadapa HQ and Bangalore Branch for accurate local rates and 60-minute technician dispatch.
           </p>
 
-          {/* Quick GPS Button */}
-          <div className="mt-4">
+          {/* GPS Auto-Detect Bar */}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
+              type="button"
               onClick={handleGpsDetect}
               disabled={detecting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50 craft-pill-press"
             >
               <Navigation className={`w-3.5 h-3.5 text-emerald-400 ${detecting ? 'animate-spin' : ''}`} />
-              <span>{detecting ? 'Detecting Location...' : '📍 Auto-Detect City via GPS'}</span>
+              <span>{detecting ? 'Detecting GPS Location...' : 'Auto-Detect My City via GPS'}</span>
             </button>
+
             {gpsError && (
-              <p className="text-[11px] text-amber-400 mt-1.5 font-medium">{gpsError}</p>
+              <p className="text-[11px] text-[#C81E1E] font-medium">{gpsError}</p>
             )}
           </div>
         </div>
 
-        {/* City Selection Options (2 Big Cards) */}
-        <div className="p-4 sm:p-8 pt-2 overflow-y-auto space-y-3.5">
-          {/* Card 1: KADAPA */}
-          <div
+        {/* City Selection Cards */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-3 bg-[#F5F5F7]">
+          {/* Kadapa HQ */}
+          <button
+            type="button"
             onClick={() => handleSelect('kadapa')}
-            className={`group relative p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer text-left ${
+            className={`w-full group p-4 sm:p-5 rounded-2xl border transition text-left cursor-pointer ${
               selectedCity === 'kadapa'
-                ? 'bg-gradient-to-r from-red-950/40 via-slate-900 to-slate-900 border-red-500/60 shadow-lg shadow-red-950/30 ring-1 ring-red-500/30'
-                : 'bg-slate-800/60 hover:bg-slate-800 border-slate-700/80 hover:border-slate-600'
+                ? 'bg-white border-[#0F172A] ring-1 ring-[#0F172A]/15 shadow-sm'
+                : 'bg-white border-[#E5E7EB] hover:border-[#0F172A]/35'
             }`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3.5">
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                  selectedCity === 'kadapa' ? 'bg-red-600 text-white' : 'bg-slate-700 text-slate-300'
-                }`}>
-                  <Building2 className="w-6 h-6" />
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition ${
+                    selectedCity === 'kadapa'
+                      ? 'bg-[#C81E1E] text-white'
+                      : 'bg-[#F5F5F7] text-[#0F172A] border border-[#E5E7EB]'
+                  }`}
+                >
+                  <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-black text-white group-hover:text-red-400 transition">
-                      KADAPA
-                    </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-500/20 text-red-300 border border-red-500/30 uppercase">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0F172A]">Kadapa</h3>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-50 text-[#C81E1E] border border-red-200 uppercase">
                       Flagship HQ
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-emerald-400 mt-0.5 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>100% Entire District Coverage • 25+ Towns</span>
+                  <p className="text-xs font-semibold text-emerald-700 mt-0.5 flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>Entire Kadapa District Coverage · 25+ Towns</span>
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                    Mariapuram, Chinna Chowk, Akkayapalli, NGO Colony, Proddatur, Pulivendula, Badvel, Rayachoty & all areas.
+                  <p className="text-[11px] text-[#525866] mt-1 line-clamp-2">
+                    Mariapuram, Chinna Chowk, Akkayapalli, NGO Colony, Proddatur, Pulivendula, Badvel, Rayachoty &amp; all mandals.
                   </p>
-                  <div className="mt-2 text-[11px] text-slate-300 flex items-center gap-2 font-semibold">
-                    <Phone className="w-3 h-3 text-red-400" />
-                    <span>Helpline: +91 78158 51330 (Shaik Sameer)</span>
+                  <div className="mt-2 text-[11px] text-[#0F172A] flex items-center gap-1.5 font-semibold font-mono-num">
+                    <Phone className="w-3 h-3 text-[#C81E1E]" />
+                    <span>+91 78158 51330 · Visiting Fee ₹350</span>
                   </div>
                 </div>
               </div>
 
-              <div className="shrink-0 flex items-center">
+              <div className="shrink-0 mt-1">
                 {selectedCity === 'kadapa' ? (
-                  <div className="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center">
-                    <Check className="w-4 h-4 stroke-[3]" />
+                  <div className="w-7 h-7 rounded-full bg-[#0F172A] text-white flex items-center justify-center">
+                    <Check className="w-4 h-4 stroke-[2.5]" />
                   </div>
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-slate-700/60 group-hover:bg-red-600 text-slate-400 group-hover:text-white flex items-center justify-center transition">
+                  <div className="w-7 h-7 rounded-full bg-[#F5F5F7] border border-[#E5E7EB] text-[#64748B] group-hover:bg-[#0F172A] group-hover:text-white flex items-center justify-center transition">
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 )}
               </div>
             </div>
-          </div>
+          </button>
 
-          {/* Card 2: BANGALORE */}
-          <div
+          {/* Bangalore Branch Hub */}
+          <button
+            type="button"
             onClick={() => handleSelect('bangalore')}
-            className={`group relative p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer text-left ${
+            className={`w-full group p-4 sm:p-5 rounded-2xl border transition text-left cursor-pointer ${
               selectedCity === 'bangalore'
-                ? 'bg-gradient-to-r from-red-950/40 via-slate-900 to-slate-900 border-red-500/60 shadow-lg shadow-red-950/30 ring-1 ring-red-500/30'
-                : 'bg-slate-800/60 hover:bg-slate-800 border-slate-700/80 hover:border-slate-600'
+                ? 'bg-white border-[#0F172A] ring-1 ring-[#0F172A]/15 shadow-sm'
+                : 'bg-white border-[#E5E7EB] hover:border-[#0F172A]/35'
             }`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3.5">
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                  selectedCity === 'bangalore' ? 'bg-red-600 text-white' : 'bg-slate-700 text-slate-300'
-                }`}>
-                  <Building2 className="w-6 h-6" />
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition ${
+                    selectedCity === 'bangalore'
+                      ? 'bg-[#C81E1E] text-white'
+                      : 'bg-[#F5F5F7] text-[#0F172A] border border-[#E5E7EB]'
+                  }`}
+                >
+                  <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-black text-white group-hover:text-red-400 transition">
-                      BANGALORE
-                    </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0F172A]">Bangalore</h3>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
                       Branch Hub
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-emerald-400 mt-0.5 flex items-center gap-1">
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>Kammanahalli & Nearby Areas • 60-Min Dispatch</span>
+                  <p className="text-xs font-semibold text-emerald-700 mt-0.5 flex items-center gap-1">
+                    <Zap className="w-3.5 h-3.5 shrink-0" />
+                    <span>Kammanahalli &amp; North-East Bangalore · 60-Min Dispatch</span>
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
-                    Kammanahalli, Kalyan Nagar, Banaswadi, HRBR Layout, Hennur, HBR, Ramamurthy Nagar & surrounding.
+                  <p className="text-[11px] text-[#525866] mt-1 line-clamp-2">
+                    Kammanahalli, Kalyan Nagar, Banaswadi, HRBR Layout, Hennur, HBR, Ramamurthy Nagar &amp; surrounding.
                   </p>
-                  <div className="mt-2 text-[11px] text-slate-300 flex items-center gap-2 font-semibold">
-                    <Phone className="w-3 h-3 text-red-400" />
-                    <span>Helpline: +91 80732 32064</span>
+                  <div className="mt-2 text-[11px] text-[#0F172A] flex items-center gap-1.5 font-semibold font-mono-num">
+                    <Phone className="w-3 h-3 text-[#C81E1E]" />
+                    <span>+91 80732 32064 · Visiting Fee ₹299</span>
                   </div>
                 </div>
               </div>
 
-              <div className="shrink-0 flex items-center">
+              <div className="shrink-0 mt-1">
                 {selectedCity === 'bangalore' ? (
-                  <div className="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center">
-                    <Check className="w-4 h-4 stroke-[3]" />
+                  <div className="w-7 h-7 rounded-full bg-[#0F172A] text-white flex items-center justify-center">
+                    <Check className="w-4 h-4 stroke-[2.5]" />
                   </div>
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-slate-700/60 group-hover:bg-red-600 text-slate-400 group-hover:text-white flex items-center justify-center transition">
+                  <div className="w-7 h-7 rounded-full bg-[#F5F5F7] border border-[#E5E7EB] text-[#64748B] group-hover:bg-[#0F172A] group-hover:text-white flex items-center justify-center transition">
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 )}
               </div>
             </div>
-          </div>
+          </button>
         </div>
 
-        {/* Footer info & APK Instigation Bar */}
-        <div className="p-4 bg-slate-950/90 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+        {/* Clean Footer App Strip */}
+        <div className="p-4 sm:px-6 bg-white border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] text-[#0F172A] flex items-center justify-center shrink-0">
               <Smartphone className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-black text-white flex items-center gap-1.5">
-                <span>Official AS Android App</span>
-                <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-500 text-slate-950 uppercase">₹100 OFF</span>
+              <div className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                <span>AS Refrigerations Android App</span>
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
+                  ₹100 OFF
+                </span>
               </div>
-              <p className="text-[11px] text-slate-400">Install native APK for live technician arrival GPS tracking & 1-tap bookings</p>
+              <p className="text-[11px] text-[#525866]">
+                1-tap slot booking &amp; live technician arrival GPS tracking
+              </p>
             </div>
           </div>
           <a
@@ -241,15 +256,9 @@ export const CitySelectModal: React.FC<CitySelectModalProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/50 hover:border-emerald-400 text-white font-black text-xs shrink-0 shadow-md shadow-emerald-600/20 active:scale-95 transition cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-semibold text-xs shrink-0 transition"
           >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" fill="none">
-              <path d="M4 3.5C4 2.8 4.6 2.3 5.3 2.6L16.2 9.2L12 13.4L4 3.5Z" fill="#00D2FF"/>
-              <path d="M16.2 9.2L20.5 11.8C21.2 12.2 21.2 13.2 20.5 13.6L16.2 16.2L12 12.7L16.2 9.2Z" fill="#FFCE00"/>
-              <path d="M4 21.9C4 22.6 4.6 23.1 5.3 22.8L16.2 16.2L12 12L4 21.9Z" fill="#FF3A44"/>
-              <path d="M12 12.7L4 3.5C3.8 3.8 3.7 4.2 3.7 4.7V20.7C3.7 21.2 3.8 21.6 4 21.9L12 12.7Z" fill="#00E676"/>
-            </svg>
-            <span>Google Play</span>
+            <span>Get on Google Play</span>
           </a>
         </div>
       </div>

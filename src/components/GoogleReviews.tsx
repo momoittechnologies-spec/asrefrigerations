@@ -53,7 +53,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
                 </div>
               </div>
               <div className="text-[11px] font-medium text-[#525866]">
-                928+ Verified Google Reviews
+                942+ Verified Google Reviews
               </div>
             </div>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calendar, 
   Clock, 
@@ -18,10 +18,11 @@ import {
   Smartphone
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { SERVICES_DATA, ServiceItem, getServicesForCity, detectCityFromLocation } from '../data/servicesData';
+import { SERVICES_DATA, ServiceItem, getServicesForCity } from '../data/servicesData';
 import { Language } from '../data/translations';
 import { CityId, CITIES_DATA } from '../data/citiesData';
 import { bookingStore, CustomerUser } from '../services/bookingStore';
+import { resolveReverseGeocodedLocation } from '../services/geoLocation';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -78,6 +79,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState<boolean>(false);
   const [gpsStatusText, setGpsStatusText] = useState<string | null>(null);
+  const gpsLocalityLockedRef = useRef<boolean>(false);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [bookingSuccess, setBookingSuccess] = useState<boolean>(false);
@@ -103,7 +105,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   }, [isOpen, preFilledContact]);
 
   useEffect(() => {
-    setArea(CITIES_DATA[modalCity].localities[0]);
+    if (!gpsLocalityLockedRef.current) {
+      setArea(CITIES_DATA[modalCity].localities[0]);
+    }
     const cityServices = getServicesForCity(modalCity);
     setSelectedService((current) => {
       const match = cityServices.find((s) => s.id === current.id);
@@ -128,7 +132,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             if (parsed.name && !customerName) setCustomerName(parsed.name);
             if (parsed.phone && !customerPhone) setCustomerPhone(parsed.phone);
             if (parsed.street && !streetAddress) setStreetAddress(parsed.street);
-            if (parsed.area && CITIES_DATA[modalCity].localities.includes(parsed.area)) {
+            if (
+              !gpsLocalityLockedRef.current &&
+              parsed.area &&
+              CITIES_DATA[modalCity].localities.includes(parsed.area)
+            ) {
               setArea(parsed.area);
             }
           }
@@ -170,42 +178,23 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         setGpsCoords({ lat, lng });
-        setGpsStatusText(`GPS Captured (${lat.toFixed(4)}, ${lng.toFixed(4)}). Finding street...`);
+        setGpsStatusText(`GPS Captured (${lat.toFixed(4)}, ${lng.toFixed(4)}). Detecting locality...`);
 
-        try {
-          // Free Nominatim reverse geocoding (zero cost)
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const addr = data.address || {};
-            const streetParts = [addr.house_number, addr.road, addr.suburb || addr.neighbourhood].filter(Boolean);
-            if (streetParts.length > 0) {
-              setStreetAddress(streetParts.join(', '));
-            }
-            // Auto-detect city from GPS & address
-            const rawLoc = addr.suburb || addr.neighbourhood || addr.city_district || addr.locality || '';
-            const detectedCity = detectCityFromLocation(rawLoc, lat, lng);
-            if (detectedCity !== modalCity) {
-              setModalCity(detectedCity);
-              if (onSelectCity) onSelectCity(detectedCity);
-            }
-
-            if (rawLoc) {
-              const targetLocalities = CITIES_DATA[detectedCity].localities;
-              const matched = targetLocalities.find(
-                (loc) => loc.toLowerCase().includes(rawLoc.toLowerCase()) || rawLoc.toLowerCase().includes(loc.toLowerCase())
-              );
-              setArea(matched || rawLoc);
-            }
-          }
-        } catch {
-          // Keep raw coordinates if offline or network blocks reverse geocoder
+        const geo = await resolveReverseGeocodedLocation(lat, lng);
+        gpsLocalityLockedRef.current = true;
+        if (geo.city !== modalCity) {
+          setModalCity(geo.city);
+          if (onSelectCity) onSelectCity(geo.city);
+        }
+        setArea(geo.locality);
+        if (geo.streetAddress) {
+          setStreetAddress(geo.streetAddress);
         }
 
         setLocating(false);
-        setGpsStatusText(`✓ GPS Verified (Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}) • Doorstep coordinates attached`);
+        setGpsStatusText(
+          `✓ GPS Locality: ${geo.displayLabel}, ${CITIES_DATA[geo.city].name} (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+        );
       },
       () => {
         setLocating(false);
@@ -360,6 +349,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  gpsLocalityLockedRef.current = false;
                   setModalCity('kadapa');
                   if (onSelectCity) onSelectCity('kadapa');
                 }}
@@ -373,6 +363,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  gpsLocalityLockedRef.current = false;
                   setModalCity('bangalore');
                   if (onSelectCity) onSelectCity('bangalore');
                 }}
@@ -644,6 +635,42 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   </ol>
                 </div>
               )}
+
+              {/* Area / Locality Selector */}
+              <div>
+                <label
+                  htmlFor="booking-modal-area"
+                  className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between"
+                >
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-red-600" />
+                    Locality / Area in {cityConfig.name}
+                  </span>
+                  {gpsCoords && (
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      Auto-Detected
+                    </span>
+                  )}
+                </label>
+                <select
+                  id="booking-modal-area"
+                  value={area}
+                  onChange={(e) => {
+                    gpsLocalityLockedRef.current = true;
+                    setArea(e.target.value);
+                  }}
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-500 font-semibold bg-white"
+                >
+                  {!cityConfig.localities.includes(area) && (
+                    <option value={area}>📍 Detected: {area}</option>
+                  )}
+                  {cityConfig.localities.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {loc}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               {/* Exact Doorstep / House / Landmark Details */}
               <div>

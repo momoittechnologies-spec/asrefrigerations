@@ -418,7 +418,7 @@ export const INSTAGRAM_PROFILE = {
 
 export const GMB_PROFILE = {
   url: 'https://www.reviewsmart.online/r/as-refrigeration',
-  reviewCount: 928,
+  reviewCount: 942,
   rating: 4.9
 };
 

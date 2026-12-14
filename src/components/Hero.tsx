@@ -17,6 +17,7 @@ import {
 import { Language } from '../data/translations';
 import { ServiceItem, detectCityFromLocation } from '../data/servicesData';
 import { CityId, CITIES_DATA } from '../data/citiesData';
+import { resolveReverseGeocodedLocation } from '../services/geoLocation';
 
 interface HeroProps {
   lang: Language;
@@ -113,45 +114,24 @@ export const Hero: React.FC<HeroProps> = ({
     setGpsStatus(null);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const detected = detectCityFromLocation(undefined, lat, lng);
-        if (onSelectCity && detected !== selectedCity) {
-          onSelectCity(detected);
+        const geo = await resolveReverseGeocodedLocation(
+          pos.coords.latitude,
+          pos.coords.longitude
+        );
+        if (onSelectCity && geo.city !== selectedCity) {
+          onSelectCity(geo.city);
         }
-
-        try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const addr = data.address || {};
-            const rawLoc =
-              addr.suburb || addr.neighbourhood || addr.city_district || addr.locality || '';
-            if (rawLoc) {
-              const matched = CITIES_DATA[detected].localities.find(
-                (loc) =>
-                  loc.toLowerCase().includes(rawLoc.toLowerCase()) ||
-                  rawLoc.toLowerCase().includes(loc.toLowerCase())
-              );
-              setCustomArea(matched || rawLoc);
-            }
-          }
-        } catch {
-          // Keep default locality on reverse geocode failure
-        }
-
+        setCustomArea(geo.locality);
         setGpsDetecting(false);
         setGpsStatus(
-          `Detected ${detected === 'bangalore' ? 'Bangalore (Kammanahalli)' : 'Kadapa District'} rates.`
+          `Detected: ${geo.displayLabel} (${CITIES_DATA[geo.city].name})`
         );
       },
       () => {
         setGpsDetecting(false);
         setGpsStatus('Enable location permission or pick your area below.');
       },
-      { timeout: 8000, enableHighAccuracy: true }
+      { timeout: 10000, enableHighAccuracy: true }
     );
   };
 
@@ -317,7 +297,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <div className="text-base sm:text-lg font-extrabold text-[#0F172A] font-mono-num leading-none">
                     4.9★
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-1">928+ Reviews</div>
+                  <div className="text-[11px] text-[#64748B] mt-1">942+ Reviews</div>
                 </div>
               </div>
 
@@ -472,14 +452,12 @@ export const Hero: React.FC<HeroProps> = ({
                       <MapPin className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <select
                         id="hero-area"
-                        value={cityConfig.localities.includes(area) ? area : '__custom__'}
-                        onChange={(e) => {
-                          if (e.target.value !== '__custom__') setCustomArea(e.target.value);
-                        }}
+                        value={area}
+                        onChange={(e) => setCustomArea(e.target.value)}
                         className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#0F172A] focus:outline-none text-xs font-semibold text-[#0F172A]"
                       >
                         {!cityConfig.localities.includes(area) && (
-                          <option value="__custom__">{area}</option>
+                          <option value={area}>GPS: {area}</option>
                         )}
                         {cityConfig.localities.map((loc) => (
                           <option key={loc} value={loc}>

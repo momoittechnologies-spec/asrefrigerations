@@ -21,6 +21,26 @@ import {
 import { ServiceItem, getServicesForCity } from '../data/servicesData';
 import { CityId, CITIES_DATA } from '../data/citiesData';
 import { Language } from '../data/translations';
+import {
+  DaikinLogo,
+  VoltasLogo,
+  LgLogo,
+  SamsungLogo,
+  BlueStarLogo,
+  HitachiLogo,
+  CarrierLogo,
+  WhirlpoolLogo,
+  BoschLogo,
+  IfbLogo,
+  HaierLogo,
+  GodrejLogo,
+  PanasonicLogo,
+  LloydLogo,
+  MitsubishiLogo,
+  OGeneralLogo,
+  SiemensLogo,
+  LiebherrLogo
+} from './BrandLogos';
 
 interface ServiceHubProps {
   lang: Language;
@@ -119,21 +139,25 @@ const SYMPTOMS: SymptomItem[] = [
   }
 ];
 
-const SUPPORTED_BRANDS = [
-  'Daikin',
-  'LG',
-  'Samsung',
-  'Voltas',
-  'Blue Star',
-  'Whirlpool',
-  'Hitachi',
-  'Carrier',
-  'Bosch',
-  'IFB',
-  'Godrej',
-  'O General',
-  'Panasonic',
-  'Haier'
+const OEM_BRAND_LOGOS: { id: string; name: string; render: () => React.ReactNode }[] = [
+  { id: 'daikin', name: 'Daikin', render: () => <DaikinLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'voltas', name: 'Voltas', render: () => <VoltasLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'lg', name: 'LG', render: () => <LgLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'samsung', name: 'Samsung', render: () => <SamsungLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'bluestar', name: 'Blue Star', render: () => <BlueStarLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'hitachi', name: 'Hitachi', render: () => <HitachiLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'carrier', name: 'Carrier', render: () => <CarrierLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'whirlpool', name: 'Whirlpool', render: () => <WhirlpoolLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'bosch', name: 'Bosch', render: () => <BoschLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'ifb', name: 'IFB', render: () => <IfbLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'haier', name: 'Haier', render: () => <HaierLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'godrej', name: 'Godrej', render: () => <GodrejLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'panasonic', name: 'Panasonic', render: () => <PanasonicLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'lloyd', name: 'Lloyd', render: () => <LloydLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'mitsubishi', name: 'Mitsubishi Electric', render: () => <MitsubishiLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'ogeneral', name: 'O General', render: () => <OGeneralLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'siemens', name: 'Siemens', render: () => <SiemensLogo className="h-5 sm:h-6 w-auto" /> },
+  { id: 'liebherr', name: 'Liebherr', render: () => <LiebherrLogo className="h-5 sm:h-6 w-auto" /> }
 ];
 
 export const ServiceHub: React.FC<ServiceHubProps> = ({
@@ -221,21 +245,29 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
 
   return (
     <>
-      {/* Clean Typographic OEM Brand Strip */}
-      <div className="bg-white border-b border-[#E5E7EB] py-3.5 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] shrink-0">
-            Authorized Multi-Brand Care
-          </span>
-          <div className="flex-1 overflow-hidden w-full">
-            <div className="animate-marquee-slow items-center gap-8 sm:gap-10">
-              {[...SUPPORTED_BRANDS, ...SUPPORTED_BRANDS].map((brand, idx) => (
-                <span
-                  key={`${brand}-${idx}`}
-                  className="text-xs sm:text-[13px] font-bold tracking-wide text-[#525866] hover:text-[#0F172A] transition-colors whitespace-nowrap"
+      {/* Responsive OEM Brand Logo Card Marquee */}
+      <div className="bg-white border-b border-[#E5E7EB] py-4 sm:py-5 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+          <div className="flex items-center justify-between sm:block shrink-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
+              Authorized Multi-Brand Care
+            </span>
+            <span className="text-[10px] font-semibold text-[#94A3B8] sm:mt-0.5 block">
+              18+ OEM Appliance Brands
+            </span>
+          </div>
+          <div className="relative flex-1 overflow-hidden w-full">
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-10 bg-gradient-to-r from-white to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-10 bg-gradient-to-l from-white to-transparent z-10" />
+            <div className="animate-marquee-slow items-center gap-3 sm:gap-4 py-0.5">
+              {[...OEM_BRAND_LOGOS, ...OEM_BRAND_LOGOS].map((brand, idx) => (
+                <div
+                  key={`${brand.id}-${idx}`}
+                  title={brand.name}
+                  className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] hover:bg-white hover:border-[#CBD5E1] transition flex items-center justify-center shrink-0 min-w-[104px] sm:min-w-[126px]"
                 >
-                  {brand}
-                </span>
+                  {brand.render()}
+                </div>
               ))}
             </div>
           </div>
