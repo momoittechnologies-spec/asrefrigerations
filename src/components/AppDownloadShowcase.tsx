@@ -102,23 +102,23 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
           {/* Customer App */}
           <div className="rounded-2xl bg-[#181B22] border border-white/12 p-6 sm:p-8 flex flex-col justify-between text-left">
             <div>
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-3.5">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <img
                     src="/as-logo-square.png"
                     alt="AS Refrigerations Customer App"
-                    className="w-12 h-12 rounded-xl object-cover border border-white/15"
+                    className="w-12 h-12 rounded-xl object-cover border border-white/15 shrink-0"
                   />
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                       For Homeowners
                     </div>
-                    <h3 className="text-xl font-extrabold text-white">
+                    <h3 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
                       AS Refrigerations App
                     </h3>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-num font-bold text-emerald-300">
+                <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-num font-bold text-emerald-300 whitespace-nowrap shrink-0">
                   v1.0.6 · 16.0 MB
                 </span>
               </div>
@@ -170,21 +170,23 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
           {/* Partner App */}
           <div className="rounded-2xl bg-[#181B22] border border-white/12 p-6 sm:p-8 flex flex-col justify-between text-left">
             <div>
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-3.5">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <img
                     src="/as-logo-square.png"
                     alt="AS Partner Technician App"
-                    className="w-12 h-12 rounded-xl object-cover border border-white/15"
+                    className="w-12 h-12 rounded-xl object-cover border border-white/15 shrink-0"
                   />
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
                       For Certified Technicians
                     </div>
-                    <h3 className="text-xl font-extrabold text-white">AS Partner App</h3>
+                    <h3 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
+                      AS Partner App
+                    </h3>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono-num font-bold text-amber-300">
+                <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono-num font-bold text-amber-300 whitespace-nowrap shrink-0">
                   v1.0.12 · 9.5 MB
                 </span>
               </div>
