@@ -21,7 +21,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
   return (
     <section
       id="reviews"
-      className="py-14 sm:py-20 bg-white border-b border-[#E6E3DC] scroll-mt-16"
+      className="py-14 sm:py-20 bg-[#F5F5F7] border-b border-[#E5E7EB] scroll-mt-16"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Row + Google Rating Card */}
@@ -42,7 +42,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#FAF9F6] px-4 py-3.5 rounded-2xl border border-[#E6E3DC] shrink-0 self-start lg:self-auto">
+          <div className="flex items-center gap-4 bg-white px-4 py-3.5 rounded-2xl border border-[#E5E7EB] shrink-0 self-start lg:self-auto">
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-2xl font-extrabold text-[#111318] font-mono-num">4.9</span>
@@ -85,8 +85,8 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
               onClick={() => setActiveFilter(cat.id)}
               className={`px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer border ${
                 activeFilter === cat.id
-                  ? 'bg-[#111318] text-white border-[#111318]'
-                  : 'bg-[#FAF9F6] text-[#525866] border-[#E6E3DC] hover:text-[#111318]'
+                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                  : 'bg-white text-[#525866] border-[#E5E7EB] hover:text-[#0F172A]'
               }`}
             >
               {cat.label}
@@ -99,7 +99,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
           {filteredReviews.map((rev) => (
             <article
               key={rev.id}
-              className="bg-[#FAF9F6] border border-[#E6E3DC] rounded-2xl p-6 flex flex-col justify-between text-left"
+              className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between text-left craft-surface-hover"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -108,7 +108,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
                       <Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
                     ))}
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Verified</span>
                   </span>
@@ -117,12 +117,17 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
                 <p className="text-sm text-[#1E293B] leading-relaxed">"{rev.comment}"</p>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-[#E6E3DC] flex items-center justify-between gap-2">
-                <div>
-                  <div className="font-bold text-sm text-[#111318]">{rev.name}</div>
-                  <div className="text-xs text-[#525866]">{rev.location}</div>
+              <div className="pt-4 mt-4 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-8 h-8 rounded-full bg-[#F5F5F7] border border-[#E5E7EB] flex items-center justify-center text-xs font-bold text-[#0F172A] shrink-0">
+                    {rev.name.charAt(0).toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-[#0F172A] truncate">{rev.name}</div>
+                    <div className="text-xs text-[#525866] truncate">{rev.location}</div>
+                  </div>
                 </div>
-                <span className="text-[11px] font-semibold text-[#525866] px-2.5 py-1 bg-white rounded-md border border-[#E6E3DC] shrink-0">
+                <span className="text-[11px] font-semibold text-[#525866] px-2.5 py-1 bg-[#F5F5F7] rounded-md border border-[#E5E7EB] shrink-0">
                   {rev.service}
                 </span>
               </div>

@@ -60,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="bg-white text-[#525866] text-left pt-14 pb-28 md:pb-14 text-xs">
+    <footer className="bg-[#F5F5F7] text-[#525866] text-left pt-14 pb-28 md:pb-14 text-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Main 4-Column Directory */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
@@ -236,7 +236,7 @@ export const Footer: React.FC<FooterProps> = ({
               </p>
             </div>
 
-            <div className="inline-flex p-1 rounded-xl bg-[#F3F1EB] border border-[#E6E3DC] self-start">
+            <div className="inline-flex p-1 rounded-xl bg-white border border-[#E5E7EB] self-start">
               {(['kadapa', 'bangalore'] as CityId[]).map((cid) => (
                 <button
                   key={cid}
@@ -247,8 +247,8 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     coverageTab === cid
-                      ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
-                      : 'text-[#525866] hover:text-[#111318]'
+                      ? 'bg-[#0F172A] text-white'
+                      : 'text-[#525866] hover:text-[#0F172A]'
                   }`}
                 >
                   {cid === 'kadapa' ? 'Kadapa District' : 'Bangalore (Kammanahalli)'}
@@ -262,7 +262,7 @@ export const Footer: React.FC<FooterProps> = ({
               {[...KADAPA_CITY_AREAS, ...KADAPA_DISTRICT_TOWNS].map((area) => (
                 <span
                   key={area}
-                  className="px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E6E3DC] text-[11px] text-[#334155]"
+                  className="px-2.5 py-1 rounded-md bg-white border border-[#E5E7EB] text-[11px] text-[#334155]"
                 >
                   {area}
                 </span>
@@ -273,7 +273,7 @@ export const Footer: React.FC<FooterProps> = ({
               {BANGALORE_KAMMANAHALLI_AREAS.map((area) => (
                 <span
                   key={area}
-                  className="px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E6E3DC] text-[11px] text-[#334155]"
+                  className="px-2.5 py-1 rounded-md bg-white border border-[#E5E7EB] text-[11px] text-[#334155]"
                 >
                   {area}
                 </span>

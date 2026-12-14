@@ -58,7 +58,7 @@ export const MobileStickyBar: React.FC<MobileStickyBarProps> = ({
       <nav
         role="navigation"
         aria-label="Mobile Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E6E3DC] shadow-[0_-4px_20px_rgba(17,19,24,0.06)] px-2 py-1.5 md:hidden select-none"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] px-2 py-1.5 md:hidden select-none"
       >
         <div className="max-w-md mx-auto flex items-center justify-between">
           <button

@@ -51,7 +51,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
   return (
     <section
       id="why-us"
-      className="py-14 sm:py-20 bg-[#F3F1EB] border-b border-[#E6E3DC] scroll-mt-16"
+      className="py-14 sm:py-20 bg-white border-b border-[#E5E7EB] scroll-mt-16"
     >
       <div id="location" className="scroll-mt-20" />
       <div id="amc" className="scroll-mt-20" />
@@ -62,11 +62,11 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
           <div className="max-w-2xl">
             <div className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
               {selectedCity === 'kadapa'
-                ? 'Mariapuram Flagship Workshop · Est. 2014'
-                : 'Kammanahalli Branch Hub · North-East Bangalore'}
+                ? 'AS Cover Promise · Mariapuram Flagship Workshop'
+                : 'AS Cover Promise · Kammanahalli Branch Hub'}
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111318] mt-1.5">
-              Workshop Engineering at Your Doorstep
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A] mt-1.5">
+              Workshop Standards. Marketplace Convenience.
             </h2>
             <p className="text-sm sm:text-base text-[#525866] mt-2">
               {selectedCity === 'kadapa'
@@ -140,12 +140,12 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             {pillars.map((item) => (
               <div
                 key={item.title}
-                className="bg-white border border-[#E6E3DC] rounded-2xl p-5 space-y-2.5"
+                className="bg-[#F5F5F7] border border-[#E5E7EB] rounded-2xl p-5 space-y-2.5"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center">
                   {item.icon}
                 </div>
-                <h3 className="text-sm font-bold text-[#111318] leading-snug">{item.title}</h3>
+                <h3 className="text-sm font-bold text-[#0F172A] leading-snug">{item.title}</h3>
                 <p className="text-xs text-[#525866] leading-relaxed">{item.desc}</p>
               </div>
             ))}
@@ -153,7 +153,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
         </div>
 
         {/* Clean Integrated Annual Maintenance (AMC) Strip */}
-        <div className="bg-white border border-[#E6E3DC] rounded-2xl p-6 sm:p-8 text-left">
+        <div className="bg-[#F5F5F7] border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 text-left">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-5 space-y-2">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
@@ -170,45 +170,45 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-white border border-[#E5E7EB] flex flex-col justify-between gap-4">
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-[#15803D] uppercase tracking-wider">
+                  <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
                     Home Comfort Plan
                   </div>
-                  <div className="text-sm font-bold text-[#111318]">
+                  <div className="text-sm font-bold text-[#0F172A]">
                     2 Pre-Summer Jet Washes + Priority Breakdown Support
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-[#525866]">
-                    <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Zero consultation fee all year</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-lg bg-[#111318] hover:bg-[#242833] text-white text-xs font-semibold transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
                 >
                   <span>Enroll Residential AMC</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] flex flex-col justify-between gap-4">
+              <div className="p-5 rounded-xl bg-white border border-[#E5E7EB] flex flex-col justify-between gap-4">
                 <div className="space-y-2">
                   <div className="text-xs font-bold text-[#C81E1E] uppercase tracking-wider">
                     Commercial &amp; Clinic Tier
                   </div>
-                  <div className="text-sm font-bold text-[#111318]">
+                  <div className="text-sm font-bold text-[#0F172A]">
                     Quarterly Preventive De-Scaling &amp; 60-Min SLA
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-[#525866]">
-                    <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Dedicated lead technician &amp; GST billing</span>
                   </div>
                 </div>
                 <a
                   href={`tel:+${cityConfig.phoneRaw}`}
-                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-lg bg-white border border-[#E6E3DC] hover:border-[#111318] text-[#111318] text-xs font-semibold transition"
+                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] hover:border-[#0F172A] text-[#0F172A] text-xs font-semibold transition"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#C81E1E]" />
                   <span>Request Site Inspection</span>

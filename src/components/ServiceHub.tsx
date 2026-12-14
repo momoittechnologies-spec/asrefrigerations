@@ -14,7 +14,9 @@ import {
   ShieldCheck,
   AlertCircle,
   Search,
-  X
+  X,
+  Star,
+  Plus
 } from 'lucide-react';
 import { ServiceItem, getServicesForCity } from '../data/servicesData';
 import { CityId, CITIES_DATA } from '../data/citiesData';
@@ -25,6 +27,8 @@ interface ServiceHubProps {
   selectedCity?: CityId;
   activeCategory: ServiceItem['category'] | 'all';
   onSelectCategory: (cat: ServiceItem['category'] | 'all') => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
   onBookService: (service: ServiceItem) => void;
   onBookEstimatedService: (service: ServiceItem, quantity: number, total: number) => void;
   onBookDiagnosticIssue: (service: ServiceItem, issueTitle: string) => void;
@@ -136,6 +140,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
   selectedCity = 'kadapa',
   activeCategory,
   onSelectCategory,
+  searchQuery,
+  onSearchQueryChange,
   onBookService,
   onBookEstimatedService,
   onBookDiagnosticIssue
@@ -144,7 +150,16 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
   const cityServices = useMemo(() => getServicesForCity(selectedCity), [selectedCity]);
 
   const [hubMode, setHubMode] = useState<'rates' | 'diagnostics' | 'estimator'>('rates');
-  const [rateSearch, setRateSearch] = useState<string>('');
+  const [localSearch, setLocalSearch] = useState<string>('');
+  const effectiveSearch = searchQuery !== undefined ? searchQuery : localSearch;
+  const setEffectiveSearch = (val: string) => {
+    if (onSearchQueryChange) {
+      onSearchQueryChange(val);
+    } else {
+      setLocalSearch(val);
+    }
+  };
+
   const filterCat = activeCategory;
 
   // Diagnostics state
@@ -176,7 +191,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
   const filteredServices = useMemo(() => {
     const byCategory =
       filterCat === 'all' ? cityServices : cityServices.filter((s) => s.category === filterCat);
-    const q = rateSearch.trim().toLowerCase();
+    const q = effectiveSearch.trim().toLowerCase();
     if (!q) return byCategory;
     return byCategory.filter(
       (s) =>
@@ -184,15 +199,20 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
         s.description.toLowerCase().includes(q) ||
         s.category.replace('_', ' ').toLowerCase().includes(q)
     );
-  }, [cityServices, filterCat, rateSearch]);
+  }, [cityServices, filterCat, effectiveSearch]);
+
+  const mostBookedServices = useMemo(
+    () => cityServices.filter((s) => s.popular).slice(0, 3),
+    [cityServices]
+  );
 
   const categories: { id: ServiceItem['category'] | 'all'; label: string; icon: React.ReactNode }[] = [
-    { id: 'all', label: 'All Services', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
-    { id: 'ac', label: 'AC Service', icon: <Wind className="w-3.5 h-3.5" /> },
-    { id: 'fridge', label: 'Refrigerator', icon: <Refrigerator className="w-3.5 h-3.5" /> },
-    { id: 'washing_machine', label: 'Washing Machine', icon: <Waves className="w-3.5 h-3.5" /> },
-    { id: 'electrical', label: 'Electrical', icon: <Zap className="w-3.5 h-3.5" /> },
-    { id: 'amc', label: 'Annual AMC', icon: <Building2 className="w-3.5 h-3.5" /> }
+    { id: 'all', label: 'All Services', icon: <SlidersHorizontal className="w-4 h-4" /> },
+    { id: 'ac', label: 'AC Service & Gas', icon: <Wind className="w-4 h-4" /> },
+    { id: 'fridge', label: 'Refrigerators', icon: <Refrigerator className="w-4 h-4" /> },
+    { id: 'washing_machine', label: 'Washing Machines', icon: <Waves className="w-4 h-4" /> },
+    { id: 'electrical', label: 'Geyser & Electrical', icon: <Zap className="w-4 h-4" /> },
+    { id: 'amc', label: 'Annual AMC Plans', icon: <Building2 className="w-4 h-4" /> }
   ];
 
   const diagFiltered = SYMPTOMS.filter((s) => s.category === diagCat);
@@ -202,17 +222,17 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
   return (
     <>
       {/* Clean Typographic OEM Brand Strip */}
-      <div className="bg-white border-b border-[#E6E3DC] py-4 overflow-hidden">
+      <div className="bg-white border-b border-[#E5E7EB] py-3.5 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] shrink-0">
-            OEM Multi-Brand Specialists
+            Authorized Multi-Brand Care
           </span>
           <div className="flex-1 overflow-hidden w-full">
             <div className="animate-marquee-slow items-center gap-8 sm:gap-10">
               {[...SUPPORTED_BRANDS, ...SUPPORTED_BRANDS].map((brand, idx) => (
                 <span
                   key={`${brand}-${idx}`}
-                  className="text-xs sm:text-[13px] font-bold tracking-wide text-[#525866] hover:text-[#111318] transition-colors whitespace-nowrap"
+                  className="text-xs sm:text-[13px] font-bold tracking-wide text-[#525866] hover:text-[#0F172A] transition-colors whitespace-nowrap"
                 >
                   {brand}
                 </span>
@@ -222,43 +242,43 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
         </div>
       </div>
 
-      {/* Unified Service Catalogue, Diagnostics & Rate Estimator */}
+      {/* Urban Company Split Marketplace & Tools */}
       <section
         id="services"
-        className="py-14 sm:py-20 bg-[#FAF9F6] border-b border-[#E6E3DC] scroll-mt-16"
+        className="py-12 sm:py-16 bg-[#F5F5F7] border-b border-[#E5E7EB] scroll-mt-16"
       >
         <div id="calculator" className="scroll-mt-20" />
         <div id="diagnostics" className="scroll-mt-20" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Header Row + Workbench Mode Switcher */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="text-left max-w-2xl">
               <div className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
-                {cityConfig.name} Rate Card &amp; Diagnostics
+                {cityConfig.name} Rate Card &amp; Service Menu
               </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111318] mt-1.5">
-                Transparent Rates. Zero Hidden Charges.
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0F172A] mt-1">
+                Book Services at Fixed Upfront Prices
               </h2>
-              <p className="text-sm sm:text-base text-[#525866] mt-2">
-                Fixed {cityConfig.name} service pricing with genuine spare parts and a 30-day warranty.
-                Inspection fee (₹{cityConfig.diagnosticFee}) is adjusted into your final bill.
+              <p className="text-sm sm:text-base text-[#525866] mt-1.5">
+                Standardized {cityConfig.name} pricing, genuine spare parts, and a 30-day warranty.
+                Inspection fee (₹{cityConfig.diagnosticFee}) is adjusted into your bill.
               </p>
             </div>
 
-            {/* Clean Workbench Mode Tabs */}
-            <div className="inline-flex p-1 rounded-xl bg-[#F3F1EB] border border-[#E6E3DC] self-start lg:self-auto">
+            {/* Clean Segmented Workbench Switcher */}
+            <div className="inline-flex p-1 rounded-xl bg-white border border-[#E5E7EB] self-start lg:self-auto shadow-2xs">
               <button
                 type="button"
                 onClick={() => setHubMode('rates')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   hubMode === 'rates'
-                    ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
-                    : 'text-[#525866] hover:text-[#111318]'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'text-[#525866] hover:text-[#0F172A]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Service Rates</span>
+                <span>Service Menu</span>
               </button>
 
               <button
@@ -266,8 +286,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                 onClick={() => setHubMode('diagnostics')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   hubMode === 'diagnostics'
-                    ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
-                    : 'text-[#525866] hover:text-[#111318]'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'text-[#525866] hover:text-[#0F172A]'
                 }`}
               >
                 <Stethoscope className="w-3.5 h-3.5" />
@@ -279,8 +299,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                 onClick={() => setHubMode('estimator')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   hubMode === 'estimator'
-                    ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
-                    : 'text-[#525866] hover:text-[#111318]'
+                    ? 'bg-[#0F172A] text-white'
+                    : 'text-[#525866] hover:text-[#0F172A]'
                 }`}
               >
                 <Calculator className="w-3.5 h-3.5" />
@@ -289,190 +309,317 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
             </div>
           </div>
 
-          {/* MODE 1: SERVICE CATALOGUE */}
+          {/* MODE 1: URBAN COMPANY SPLIT CATALOGUE */}
           {hubMode === 'rates' && (
             <div className="space-y-8">
-              {/* Category Filter Strip + Instant Rate Search */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
-                  {categories.map((cat) => {
-                    const count =
-                      cat.id === 'all'
-                        ? cityServices.length
-                        : cityServices.filter((s) => s.category === cat.id).length;
-                    const active = filterCat === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => {
-                          onSelectCategory(cat.id);
-                        }}
-                        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer border craft-pill-press ${
-                          active
-                            ? 'bg-[#111318] text-white border-[#111318]'
-                            : 'bg-white text-[#525866] border-[#E6E3DC] hover:border-[#111318]/40 hover:text-[#111318]'
+              {/* Mobile Horizontal Category Strip */}
+              <div className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {categories.map((cat) => {
+                  const count =
+                    cat.id === 'all'
+                      ? cityServices.length
+                      : cityServices.filter((s) => s.category === cat.id).length;
+                  const active = filterCat === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => onSelectCategory(cat.id)}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer border craft-pill-press ${
+                        active
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : 'bg-white text-[#525866] border-[#E5E7EB]'
+                      }`}
+                    >
+                      {cat.icon}
+                      <span>{cat.label}</span>
+                      <span
+                        className={`text-[10px] font-mono-num px-1.5 py-0.5 rounded-full ${
+                          active ? 'bg-white/15 text-white' : 'bg-[#F5F5F7] text-[#525866]'
                         }`}
                       >
-                        {cat.icon}
-                        <span>{cat.label}</span>
-                        <span
-                          className={`text-[10px] font-mono-num px-1.5 py-0.5 rounded-full ${
-                            active ? 'bg-white/15 text-white' : 'bg-[#F3F1EB] text-[#525866]'
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* DESKTOP LEFT STICKY CATEGORY SIDEBAR */}
+                <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 space-y-4">
+                  <div className="bg-white border border-[#E5E7EB] rounded-2xl p-3 space-y-1 text-left">
+                    <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                      Browse Categories
+                    </div>
+                    {categories.map((cat) => {
+                      const count =
+                        cat.id === 'all'
+                          ? cityServices.length
+                          : cityServices.filter((s) => s.category === cat.id).length;
+                      const active = filterCat === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => onSelectCategory(cat.id)}
+                          className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                            active
+                              ? 'bg-[#0F172A] text-white'
+                              : 'text-[#334155] hover:bg-[#F5F5F7] hover:text-[#0F172A]'
                           }`}
                         >
-                          {count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative w-full lg:w-72 shrink-0">
-                  <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={rateSearch}
-                    onChange={(e) => setRateSearch(e.target.value)}
-                    placeholder="Search jet wash, gas, PCB..."
-                    aria-label="Search service rates"
-                    className="w-full pl-9 pr-9 py-2 bg-white border border-[#E6E3DC] rounded-xl text-xs font-medium text-[#111318] placeholder-[#94A3B8] focus:outline-none focus:border-[#C81E1E] transition"
-                  />
-                  {rateSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setRateSearch('')}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#111318] p-1 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Crisp Service Grid */}
-              {filteredServices.length === 0 ? (
-                <div className="craft-surface rounded-2xl p-10 text-center space-y-3">
-                  <p className="text-base font-bold text-[#111318]">
-                    No matching service rates found for &ldquo;{rateSearch}&rdquo;
-                  </p>
-                  <p className="text-xs text-[#525866]">
-                    Reset search or switch back to All Services to view every fixed {cityConfig.name} rate.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRateSearch('');
-                      onSelectCategory('all');
-                    }}
-                    className="px-4 py-2 rounded-xl bg-[#111318] text-white text-xs font-semibold hover:bg-[#242833] transition cursor-pointer"
-                  >
-                    Show All Services
-                  </button>
-                </div>
-              ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredServices.map((svc) => (
-                  <article
-                    key={svc.id}
-                    className="craft-surface craft-surface-hover rounded-2xl p-6 flex flex-col justify-between text-left"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
-                          {svc.category.replace('_', ' ')}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525866] font-mono-num">
-                          <Clock className="w-3 h-3" />
-                          {svc.duration}
-                        </span>
-                      </div>
-
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[17px] font-bold text-[#111318] leading-snug">
-                          {svc.name}
-                        </h3>
-                        {svc.popular && (
-                          <span className="px-2 py-0.5 rounded-md bg-red-50 border border-red-200 text-[10px] font-bold text-[#C81E1E] shrink-0">
-                            Popular
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span className="shrink-0">{cat.icon}</span>
+                            <span className="truncate">{cat.label}</span>
                           </span>
-                        )}
+                          <span
+                            className={`text-[10px] font-mono-num px-2 py-0.5 rounded-full shrink-0 ${
+                              active ? 'bg-white/15 text-white' : 'bg-[#F5F5F7] text-[#64748B]'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Mini UC Promise Box */}
+                  <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 text-left space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>AS Verified Promise</span>
+                    </div>
+                    <ul className="space-y-1.5 text-[11px] text-[#525866]">
+                      <li className="flex items-center gap-2">
+                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>Upfront rates before work starts</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>30-day warranty on every fix</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>₹{cityConfig.diagnosticFee} visit waived on repair</span>
+                      </li>
+                    </ul>
+                  </div>
+                </aside>
+
+                {/* RIGHT SERVICE CARDS & MOST BOOKED */}
+                <div className="lg:col-span-9 space-y-6">
+                  {/* Search Toolbar */}
+                  <div className="bg-white border border-[#E5E7EB] rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-left">
+                      <div className="text-xs font-bold text-[#0F172A]">
+                        Showing {filteredServices.length}{' '}
+                        {filterCat === 'all' ? 'total services' : 'selected category services'} in{' '}
+                        {cityConfig.name}
                       </div>
-
-                      <p className="text-xs text-[#525866] leading-relaxed mt-2 line-clamp-2">
-                        {svc.description}
-                      </p>
-
-                      <ul className="space-y-1.5 mt-4 pt-4 border-t border-[#F0EDE6]">
-                        {svc.features.slice(0, 3).map((feat, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs text-[#334155]">
-                            <Check className="w-3.5 h-3.5 text-[#15803D] shrink-0 mt-0.5" />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="text-[11px] text-[#64748B]">
+                        Tap Book on any package to select your preferred doorstep slot
+                      </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-5 mt-5 border-t border-[#F0EDE6]">
-                      <div>
-                        <span className="text-[11px] text-[#64748B] block">
-                          {svc.price > 0 ? 'Standard Rate' : 'Inspection Quote'}
-                        </span>
-                        <span className="text-xl font-extrabold text-[#111318] font-mono-num">
-                          {svc.price > 0 ? `₹${svc.price.toLocaleString('en-IN')}` : 'On Inspection'}
+                    <div className="relative w-full sm:w-72 shrink-0">
+                      <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={effectiveSearch}
+                        onChange={(e) => setEffectiveSearch(e.target.value)}
+                        placeholder="Search jet wash, gas, PCB..."
+                        aria-label="Search service rates"
+                        className="w-full pl-9 pr-9 py-2 bg-[#F5F5F7] focus:bg-white border border-[#E5E7EB] focus:border-[#0F172A] rounded-xl text-xs font-medium text-[#0F172A] placeholder-[#64748B] focus:outline-none transition"
+                      />
+                      {effectiveSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setEffectiveSearch('')}
+                          aria-label="Clear search"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] p-1 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Most Booked Strip */}
+                  {!effectiveSearch.trim() && filterCat === 'all' && mostBookedServices.length > 0 && (
+                    <div className="space-y-3 text-left">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
+                          Most Booked in {cityConfig.name}
+                        </h3>
+                        <span className="text-[11px] font-semibold text-emerald-700">
+                          4.9★ Avg Customer Rating
                         </span>
                       </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        {mostBookedServices.map((svc) => (
+                          <div
+                            key={`popular-${svc.id}`}
+                            className="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex flex-col justify-between gap-3 craft-surface-hover"
+                          >
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F172A]">
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                  4.9
+                                </span>
+                                <span className="text-[11px] font-medium text-[#64748B] font-mono-num">
+                                  {svc.duration}
+                                </span>
+                              </div>
+                              <div className="text-sm font-bold text-[#0F172A] leading-snug">
+                                {svc.name}
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9]">
+                              <span className="text-base font-extrabold text-[#0F172A] font-mono-num">
+                                {svc.price > 0 ? `₹${svc.price.toLocaleString('en-IN')}` : 'Quote'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onBookService(svc)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Add</span>
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
+                  {/* Main Service Catalog Cards */}
+                  {filteredServices.length === 0 ? (
+                    <div className="craft-surface rounded-2xl p-10 text-center space-y-3">
+                      <p className="text-base font-bold text-[#0F172A]">
+                        No matching service rates found for &ldquo;{effectiveSearch}&rdquo;
+                      </p>
+                      <p className="text-xs text-[#525866]">
+                        Reset search or switch back to All Services to view every fixed {cityConfig.name} rate.
+                      </p>
                       <button
                         type="button"
-                        onClick={() => onBookService(svc)}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer craft-pill-press inline-flex items-center gap-1.5 ${
-                          svc.popular
-                            ? 'bg-[#C81E1E] hover:bg-[#A91717] text-white'
-                            : 'bg-[#111318] hover:bg-[#242833] text-white'
-                        }`}
+                        onClick={() => {
+                          setEffectiveSearch('');
+                          onSelectCategory('all');
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-[#1E293B] transition cursor-pointer"
                       >
-                        <span>Book</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        Show All Services
                       </button>
                     </div>
-                  </article>
-                ))}
-              </div>
-              )}
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {filteredServices.map((svc) => (
+                        <article
+                          key={svc.id}
+                          className="craft-surface craft-surface-hover rounded-2xl p-5 flex flex-col justify-between text-left"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-2.5">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#F5F5F7] text-[#525866]">
+                                {svc.category.replace('_', ' ')}
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] font-mono-num">
+                                <Clock className="w-3 h-3" />
+                                {svc.duration}
+                              </span>
+                            </div>
 
-              {/* Clean Editorial Engineering Feature: Jet Wash Standard */}
-              <div className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#F3F1EB]">
-                  <img
-                    src="/ac-jet-wash-illustration.jpg"
-                    alt="High Pressure 120-Bar Jet Pump AC Cleaning with Waterproof Jacket"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 text-left space-y-4">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
-                    Engineering Standard · 120-Bar Jet Wash
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#111318] tracking-tight">
-                    Why AS High-Pressure Foam Jet Wash Delivers Twice the Cooling
-                  </h3>
-                  <p className="text-sm text-[#525866] leading-relaxed">
-                    Instead of wiping only outer grills, our technicians mount a waterproof service
-                    jacket, apply coil-safe antibacterial foam, and flush deep evaporator fins and
-                    drain lines at controlled pressure—zero wall stains and cooler airflow.
-                  </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1 text-xs font-semibold text-[#111318]">
-                    <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC]">
-                      Waterproof Catchment Bag
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="text-base font-bold text-[#0F172A] leading-snug">
+                                {svc.name}
+                              </h3>
+                              {svc.popular && (
+                                <span className="px-2 py-0.5 rounded-md bg-red-50 border border-red-200 text-[10px] font-bold text-[#C81E1E] shrink-0">
+                                  Bestseller
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="text-xs text-[#525866] leading-relaxed mt-1.5 line-clamp-2">
+                              {svc.description}
+                            </p>
+
+                            <ul className="space-y-1.5 mt-3.5 pt-3.5 border-t border-[#F1F5F9]">
+                              {svc.features.slice(0, 3).map((feat, i) => (
+                                <li key={i} className="flex items-start gap-2 text-xs text-[#334155]">
+                                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                  <span>{feat}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 pt-4 mt-4 border-t border-[#F1F5F9]">
+                            <div>
+                              <span className="text-[11px] text-[#64748B] block">
+                                {svc.price > 0 ? 'Standard Rate' : 'Inspection Quote'}
+                              </span>
+                              <span className="text-xl font-extrabold text-[#0F172A] font-mono-num">
+                                {svc.price > 0 ? `₹${svc.price.toLocaleString('en-IN')}` : 'On Inspection'}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => onBookService(svc)}
+                              className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer craft-pill-press inline-flex items-center gap-1.5 ${
+                                svc.popular
+                                  ? 'bg-[#C81E1E] hover:bg-[#A91717] text-white'
+                                  : 'bg-[#F5F5F7] hover:bg-[#0F172A] text-[#0F172A] hover:text-white border border-[#E5E7EB]'
+                              }`}
+                            >
+                              <span>Book</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </article>
+                      ))}
                     </div>
-                    <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC]">
-                      Coil &amp; Drain Tray Flushed
+                  )}
+
+                  {/* Engineering Standard Spotlight Card */}
+                  <div className="bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+                    <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#F5F5F7]">
+                      <img
+                        src="/ac-jet-wash-illustration.jpg"
+                        alt="High Pressure 120-Bar Jet Pump AC Cleaning with Waterproof Jacket"
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
                     </div>
-                    <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E3DC] col-span-2 sm:col-span-1">
-                      Lower Electricity Draw
+                    <div className="lg:col-span-7 p-6 sm:p-7 text-left space-y-3.5">
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#C81E1E]">
+                        Engineering Standard · 120-Bar Jet Wash
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight">
+                        Why High-Pressure Foam Jet Wash Delivers Twice the Cooling
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#525866] leading-relaxed">
+                        Technicians mount a waterproof catchment jacket, apply coil-safe
+                        antibacterial foam, and flush deep evaporator fins and drain lines at
+                        controlled pressure—zero wall stains and cooler airflow.
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1 text-[11px] font-semibold text-[#0F172A]">
+                        <div className="p-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB]">
+                          Waterproof Jacket Shield
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB]">
+                          Coil &amp; Drain Flushed
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] col-span-2 sm:col-span-1">
+                          Lower Power Draw
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -483,7 +630,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
           {/* MODE 2: SYMPTOM CHECKER */}
           {hubMode === 'diagnostics' && (
             <div className="craft-surface rounded-2xl p-6 sm:p-8 text-left">
-              <div className="flex flex-wrap items-center gap-2 mb-6 pb-5 border-b border-[#F0EDE6]">
+              <div className="flex flex-wrap items-center gap-2 mb-6 pb-5 border-b border-[#E5E7EB]">
                 {[
                   { id: 'ac', label: 'Air Conditioners', first: 'ac-1' },
                   { id: 'fridge', label: 'Refrigerators', first: 'fridge-1' },
@@ -498,8 +645,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                     }}
                     className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border ${
                       diagCat === tab.id
-                        ? 'bg-[#111318] text-white border-[#111318]'
-                        : 'bg-[#FAF9F6] text-[#525866] border-[#E6E3DC] hover:text-[#111318]'
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-[#F5F5F7] text-[#525866] border-[#E5E7EB] hover:text-[#0F172A]'
                     }`}
                   >
                     {tab.label}
@@ -508,7 +655,6 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Symptom list */}
                 <div className="lg:col-span-5 space-y-2.5">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-2">
                     Select what you observe
@@ -522,8 +668,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                         onClick={() => setActiveSymptomId(item.id)}
                         className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition cursor-pointer ${
                           selected
-                            ? 'bg-[#FAF9F6] border-[#111318] text-[#111318]'
-                            : 'bg-white border-[#E6E3DC] text-[#525866] hover:border-[#111318]/40'
+                            ? 'bg-[#F5F5F7] border-[#0F172A] text-[#0F172A]'
+                            : 'bg-white border-[#E5E7EB] text-[#525866] hover:border-[#0F172A]/40'
                         }`}
                       >
                         {item.symptom}
@@ -532,8 +678,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                   })}
                 </div>
 
-                {/* Diagnosis report */}
-                <div className="lg:col-span-7 bg-[#FAF9F6] border border-[#E6E3DC] rounded-2xl p-6 space-y-4">
+                <div className="lg:col-span-7 bg-[#F5F5F7] border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold ${
@@ -546,7 +691,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                       {activeSymptom.severity === 'high' ? 'Priority Inspection' : 'Standard Service'}
                     </span>
 
-                    <span className="text-sm font-extrabold text-[#111318] font-mono-num">
+                    <span className="text-sm font-extrabold text-[#0F172A] font-mono-num">
                       Est. {activeSymptom.estimatedCost}
                     </span>
                   </div>
@@ -555,15 +700,15 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
                       Likely Technical Cause
                     </div>
-                    <p className="text-sm sm:text-base font-semibold text-[#111318] mt-1">
+                    <p className="text-sm sm:text-base font-semibold text-[#0F172A] mt-1">
                       {activeSymptom.likelyCause}
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-white border border-[#E6E3DC] text-xs text-[#525866] flex items-start gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB] text-xs text-[#525866] flex items-start gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span>
-                      <strong className="text-[#111318]">Technician Tip:</strong> {activeSymptom.tip}
+                      <strong className="text-[#0F172A]">Technician Tip:</strong> {activeSymptom.tip}
                     </span>
                   </div>
 
@@ -598,7 +743,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-[#525866] mb-2">
                     1. Appliance Category
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#F3F1EB] p-1 rounded-xl border border-[#E6E3DC]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#F5F5F7] p-1 rounded-xl border border-[#E5E7EB]">
                     {[
                       { id: 'ac', label: 'AC' },
                       { id: 'fridge', label: 'Fridge' },
@@ -616,8 +761,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                         }}
                         className={`py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
                           estCat === tab.id
-                            ? 'bg-white text-[#111318] shadow-2xs border border-[#E6E3DC]'
-                            : 'text-[#525866] hover:text-[#111318]'
+                            ? 'bg-white text-[#0F172A] shadow-2xs border border-[#E5E7EB]'
+                            : 'text-[#525866] hover:text-[#0F172A]'
                         }`}
                       >
                         {tab.label}
@@ -636,8 +781,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                         key={svc.id}
                         className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${
                           selectedEstService.id === svc.id
-                            ? 'bg-[#FAF9F6] border-[#111318]'
-                            : 'bg-white border-[#E6E3DC] hover:border-[#111318]/40'
+                            ? 'bg-[#F5F5F7] border-[#0F172A]'
+                            : 'bg-white border-[#E5E7EB] hover:border-[#0F172A]/40'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -649,11 +794,11 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                             className="w-4 h-4 accent-[#C81E1E]"
                           />
                           <div>
-                            <div className="text-sm font-semibold text-[#111318]">{svc.name}</div>
+                            <div className="text-sm font-semibold text-[#0F172A]">{svc.name}</div>
                             <div className="text-xs text-[#525866]">{svc.duration}</div>
                           </div>
                         </div>
-                        <span className="text-sm font-bold text-[#111318] font-mono-num">
+                        <span className="text-sm font-bold text-[#0F172A] font-mono-num">
                           {svc.price > 0 ? `₹${svc.price}` : 'Quote'}
                         </span>
                       </label>
@@ -661,18 +806,18 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#F0EDE6]">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#E5E7EB]">
                   <div>
-                    <div className="text-xs font-bold text-[#111318]">Number of Units</div>
+                    <div className="text-xs font-bold text-[#0F172A]">Number of Units</div>
                     <div className="text-[11px] text-[#525866]">
                       Servicing multiple units in one visit saves time
                     </div>
                   </div>
-                  <div className="inline-flex items-center gap-3 bg-[#F3F1EB] px-2 py-1 rounded-xl border border-[#E6E3DC]">
+                  <div className="inline-flex items-center gap-3 bg-[#F5F5F7] px-2 py-1 rounded-xl border border-[#E5E7EB]">
                     <button
                       type="button"
                       onClick={() => setEstQty((q) => Math.max(1, q - 1))}
-                      className="w-8 h-8 rounded-lg bg-white border border-[#E6E3DC] font-bold text-[#111318] cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white border border-[#E5E7EB] font-bold text-[#0F172A] cursor-pointer"
                     >
                       -
                     </button>
@@ -682,7 +827,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                     <button
                       type="button"
                       onClick={() => setEstQty((q) => Math.min(20, q + 1))}
-                      className="w-8 h-8 rounded-lg bg-white border border-[#E6E3DC] font-bold text-[#111318] cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white border border-[#E5E7EB] font-bold text-[#0F172A] cursor-pointer"
                     >
                       +
                     </button>
@@ -691,8 +836,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
 
                 {estCat === 'ac' && !isQuoteOnly && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label className="flex items-center justify-between p-3 rounded-xl border border-[#E6E3DC] cursor-pointer text-xs">
-                      <span className="font-semibold text-[#111318]">Antibacterial Foam (+₹300/u)</span>
+                    <label className="flex items-center justify-between p-3 rounded-xl border border-[#E5E7EB] cursor-pointer text-xs">
+                      <span className="font-semibold text-[#0F172A]">Antibacterial Foam (+₹300/u)</span>
                       <input
                         type="checkbox"
                         checked={addFoam}
@@ -700,8 +845,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                         className="w-4 h-4 accent-[#C81E1E]"
                       />
                     </label>
-                    <label className="flex items-center justify-between p-3 rounded-xl border border-[#E6E3DC] cursor-pointer text-xs">
-                      <span className="font-semibold text-[#111318]">Nitrogen Leak Test (+₹450/u)</span>
+                    <label className="flex items-center justify-between p-3 rounded-xl border border-[#E5E7EB] cursor-pointer text-xs">
+                      <span className="font-semibold text-[#0F172A]">Nitrogen Leak Test (+₹450/u)</span>
                       <input
                         type="checkbox"
                         checked={addNitrogen}
@@ -714,7 +859,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
               </div>
 
               {/* Live Summary Pane */}
-              <div className="lg:col-span-5 bg-[#111318] text-white p-6 sm:p-8 flex flex-col justify-between">
+              <div className="lg:col-span-5 bg-[#0F172A] text-white p-6 sm:p-8 flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
                     Estimated Invoice Summary

@@ -75,6 +75,7 @@ export function App() {
   }, []);
 
   const [selectedCategory, setSelectedCategory] = useState<ServiceItem['category'] | 'all'>('all');
+  const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
   const [preSelectedService, setPreSelectedService] = useState<ServiceItem | null>(null);
   const [preSelectedQuantity, setPreSelectedQuantity] = useState<number>(1);
   const [preSelectedPrice, setPreSelectedPrice] = useState<number | undefined>(undefined);
@@ -140,7 +141,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#FAF9F6] text-[#111318] font-sans">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-white text-[#0F172A] font-sans">
       {isOffline && (
         <div className="sticky top-0 z-[100] w-full bg-[#C81E1E] text-white text-xs sm:text-sm font-semibold py-2.5 px-4 text-center">
           No internet connection detected. Check connectivity to ensure real-time booking dispatch.
@@ -152,6 +153,13 @@ export function App() {
         selectedCity={selectedCity}
         onSelectCity={handleSelectCity}
         onOpenCityModal={() => setCityModalOpen(true)}
+        searchQuery={globalSearchQuery}
+        onSearchChange={(q) => {
+          setGlobalSearchQuery(q);
+          if (q.trim()) {
+            setSelectedCategory('all');
+          }
+        }}
         onOpenBooking={() => {
           setPreSelectedService(null);
           setPreSelectedPrice(undefined);
@@ -174,7 +182,12 @@ export function App() {
             setPreFilledContact(null);
             setBookingModalOpen(true);
           }}
-          onSelectCategory={(cat) => setSelectedCategory(cat)}
+          onSelectCategory={(cat) => {
+            setSelectedCategory(cat);
+            setGlobalSearchQuery('');
+            const el = document.getElementById('services');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
         />
 
         <ServiceHub
@@ -182,6 +195,8 @@ export function App() {
           selectedCity={selectedCity}
           activeCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
+          searchQuery={globalSearchQuery}
+          onSearchQueryChange={setGlobalSearchQuery}
           onBookService={handleBookService}
           onBookEstimatedService={handleBookEstimatedService}
           onBookDiagnosticIssue={handleBookDiagnosticIssue}
