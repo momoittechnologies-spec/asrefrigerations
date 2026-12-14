@@ -1,33 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Users, 
-  UserCheck, 
   Wrench, 
-  ShieldCheck, 
   CheckCircle2, 
-  Clock, 
   MapPin, 
   Phone, 
-  ArrowRight, 
-  Bell, 
-  TrendingUp, 
-  DollarSign, 
   Layers, 
   Sparkles, 
   Lock, 
-  Smartphone, 
   Navigation, 
-  ExternalLink,
-  RefreshCw,
   LogOut,
-  ChevronRight,
   AlertCircle,
   QrCode,
   KeyRound,
-  Edit2,
-  Check
+  Edit2
 } from 'lucide-react';
-import { CityId, CITIES_DATA } from '../data/citiesData';
+import { CityId } from '../data/citiesData';
 import { BookingLead, BookingStatus } from '../types/database';
 import { bookingStore, CustomerUser, TECHNICIANS_REGISTRY } from '../services/bookingStore';
 import { DynamicUpiPaymentModal } from './DynamicUpiPaymentModal';
@@ -87,7 +74,7 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
   // State for Bookings & Dispatch
   const [bookingsList, setBookingsList] = useState<BookingLead[]>([]);
   const [adminCityFilter, setAdminCityFilter] = useState<'all' | CityId>('all');
-  const [activePartnerTechId, setActivePartnerTechId] = useState<string>('tech-imran-02');
+  const [activePartnerTechId, setActivePartnerTechId] = useState<string>('tech-sameer-01');
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
 
   // Doorstep Pricing & Dynamic UPI States
@@ -102,9 +89,12 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
   };
 
   useEffect(() => {
-    if (isOpen) {
-      refreshData();
-    }
+    if (!isOpen) return;
+    const unsubscribe = bookingStore.subscribeBookingsFromFirestore((merged) => {
+      setCustomerSession(bookingStore.getCustomerSession());
+      setBookingsList(merged);
+    });
+    return () => unsubscribe();
   }, [isOpen]);
 
   const showNotification = (msg: string) => {

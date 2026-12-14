@@ -1,7 +1,7 @@
 import { CityId } from '../data/citiesData';
 import { BookingLead, BookingStatus, TechnicianProfile } from '../types/database';
 import { db } from './firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, collection, onSnapshot, orderBy, query, limit } from 'firebase/firestore';
 
 export interface CustomerUser {
   mobile: string;
@@ -121,6 +121,115 @@ class BookingStoreService {
     } catch (e) {
       console.warn('Firestore booking sync error:', e);
       return false;
+    }
+  }
+
+  private normalizeFirestoreStatus(raw?: string): BookingStatus {
+    const s = (raw || '').trim();
+    switch (s.toUpperCase()) {
+      case 'PENDING':
+      case 'CONFIRMED':
+      case 'BOOKING_RECEIVED':
+        return 'booking_received';
+      case 'UNDER_REVIEW':
+        return 'under_review';
+      case 'ASSIGNED':
+      case 'TECHNICIAN_ASSIGNED':
+        return 'technician_assigned';
+      case 'EN_ROUTE':
+      case 'TECHNICIAN_ON_THE_WAY':
+        return 'technician_on_the_way';
+      case 'ARRIVED':
+      case 'AT_DOORSTEP':
+        return 'at_doorstep';
+      case 'INSPECTION_DONE':
+        return 'inspection_done';
+      case 'IN_PROGRESS':
+      case 'SERVICE_IN_PROGRESS':
+        return 'service_in_progress';
+      case 'BILL_LOCKED':
+        return 'bill_locked';
+      case 'COMPLETED':
+        return 'completed';
+      case 'CANCELLED':
+        return 'cancelled';
+      default:
+        return 'booking_received';
+    }
+  }
+
+  public subscribeBookingsFromFirestore(onUpdate: (bookings: BookingLead[]) => void): () => void {
+    const localBookings = this.getBookings();
+    onUpdate(localBookings);
+
+    try {
+      const q = query(collection(db, 'bookings'), orderBy('timestamp', 'desc'), limit(50));
+      return onSnapshot(
+        q,
+        (snapshot) => {
+          const currentLocal = this.getBookings();
+          const mergedMap = new Map<string, BookingLead>();
+          currentLocal.forEach((b) => mergedMap.set(b.id, b));
+
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data() as Record<string, any>;
+            const id = String(d.id || docSnap.id);
+            const rawCity = String(d.city || '').toLowerCase();
+            const city: CityId = rawCity.includes('bangalore') || rawCity.includes('bengaluru')
+              ? 'bangalore'
+              : 'kadapa';
+            const status = this.normalizeFirestoreStatus(String(d.status || ''));
+            const existing = mergedMap.get(id);
+            const mobile = String(d.customerMobile || d.customerPhone || existing?.customerMobile || '')
+              .replace(/\D/g, '')
+              .slice(-10);
+
+            mergedMap.set(id, {
+              ...(existing || {}),
+              id,
+              city,
+              locality: String(d.locality || existing?.locality || city),
+              fullAddress: String(d.fullAddress || d.address || existing?.fullAddress || ''),
+              customerName: String(d.customerName || existing?.customerName || 'Valued Customer'),
+              customerMobile: mobile,
+              serviceTitle: String(d.serviceTitle || d.serviceName || existing?.serviceTitle || 'Doorstep Service'),
+              applianceType: String(d.applianceType || existing?.applianceType || 'Appliance'),
+              estimatedPrice: Number(d.estimatedPrice ?? existing?.estimatedPrice ?? 350),
+              finalPrice: d.finalPrice !== undefined ? Number(d.finalPrice) : existing?.finalPrice,
+              date: String(d.date || existing?.date || 'Today'),
+              timeSlot: String(d.timeSlot || existing?.timeSlot || 'Immediate Urgent Visit'),
+              status,
+              statusHistory: Array.isArray(d.statusHistory)
+                ? d.statusHistory
+                : existing?.statusHistory || [{ status, timestamp: 'Live', updatedBy: 'Cloud Dispatch' }],
+              assignedTechnicianId: String(
+                d.assignedTechnicianId || existing?.assignedTechnicianId || (city === 'bangalore' ? 'tech-bangalore-syed-02' : 'tech-sameer-01')
+              ),
+              assignedTechnicianName: String(
+                d.assignedTechnicianName || existing?.assignedTechnicianName || (city === 'bangalore' ? 'Syed' : 'Shaik Sameer')
+              ),
+              assignedTechnicianPhone: String(
+                d.assignedTechnicianPhone || existing?.assignedTechnicianPhone || (city === 'bangalore' ? '+91 80732 32064' : '+91 78158 51330')
+              ),
+              isAssignedToSameer: d.isAssignedToSameer !== undefined ? Boolean(d.isAssignedToSameer) : city !== 'bangalore',
+              paymentStatus: d.isPaid || d.paymentStatus === 'PAID' ? 'PAID' : existing?.paymentStatus || 'PENDING',
+              paymentMethod: d.paymentMethod || existing?.paymentMethod,
+              source: d.source || d.bookingSource || existing?.source || 'app',
+              createdAt: String(d.createdAt || existing?.createdAt || new Date().toISOString())
+            });
+          });
+
+          const merged = Array.from(mergedMap.values());
+          this.setStorageItem(STORAGE_KEYS.BOOKINGS, merged);
+          onUpdate(merged);
+        },
+        (err) => {
+          console.warn('Firestore bookings subscription warning:', err);
+        }
+      );
+    } catch (e) {
+      console.warn('Firestore subscription init failed:', e);
+      return () => {};
     }
   }
 

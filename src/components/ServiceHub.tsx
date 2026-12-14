@@ -12,7 +12,9 @@ import {
   Calculator,
   SlidersHorizontal,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Search,
+  X
 } from 'lucide-react';
 import { ServiceItem, getServicesForCity } from '../data/servicesData';
 import { CityId, CITIES_DATA } from '../data/citiesData';
@@ -142,6 +144,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
   const cityServices = useMemo(() => getServicesForCity(selectedCity), [selectedCity]);
 
   const [hubMode, setHubMode] = useState<'rates' | 'diagnostics' | 'estimator'>('rates');
+  const [rateSearch, setRateSearch] = useState<string>('');
   const filterCat = activeCategory;
 
   // Diagnostics state
@@ -170,8 +173,18 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
     ? 0
     : estSubtotal + (addFoam ? 300 * estQty : 0) + (addNitrogen ? 450 * estQty : 0);
 
-  const filteredServices =
-    filterCat === 'all' ? cityServices : cityServices.filter((s) => s.category === filterCat);
+  const filteredServices = useMemo(() => {
+    const byCategory =
+      filterCat === 'all' ? cityServices : cityServices.filter((s) => s.category === filterCat);
+    const q = rateSearch.trim().toLowerCase();
+    if (!q) return byCategory;
+    return byCategory.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.description.toLowerCase().includes(q) ||
+        s.category.replace('_', ' ').toLowerCase().includes(q)
+    );
+  }, [cityServices, filterCat, rateSearch]);
 
   const categories: { id: ServiceItem['category'] | 'all'; label: string; icon: React.ReactNode }[] = [
     { id: 'all', label: 'All Services', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
@@ -279,42 +292,86 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
           {/* MODE 1: SERVICE CATALOGUE */}
           {hubMode === 'rates' && (
             <div className="space-y-8">
-              {/* Category Filter Strip */}
-              <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
-                {categories.map((cat) => {
-                  const count =
-                    cat.id === 'all'
-                      ? cityServices.length
-                      : cityServices.filter((s) => s.category === cat.id).length;
-                  const active = filterCat === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => {
-                        onSelectCategory(cat.id);
-                      }}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer border craft-pill-press ${
-                        active
-                          ? 'bg-[#111318] text-white border-[#111318]'
-                          : 'bg-white text-[#525866] border-[#E6E3DC] hover:border-[#111318]/40 hover:text-[#111318]'
-                      }`}
-                    >
-                      {cat.icon}
-                      <span>{cat.label}</span>
-                      <span
-                        className={`text-[10px] font-mono-num px-1.5 py-0.5 rounded-full ${
-                          active ? 'bg-white/15 text-white' : 'bg-[#F3F1EB] text-[#525866]'
+              {/* Category Filter Strip + Instant Rate Search */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-center sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
+                  {categories.map((cat) => {
+                    const count =
+                      cat.id === 'all'
+                        ? cityServices.length
+                        : cityServices.filter((s) => s.category === cat.id).length;
+                    const active = filterCat === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectCategory(cat.id);
+                        }}
+                        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer border craft-pill-press ${
+                          active
+                            ? 'bg-[#111318] text-white border-[#111318]'
+                            : 'bg-white text-[#525866] border-[#E6E3DC] hover:border-[#111318]/40 hover:text-[#111318]'
                         }`}
                       >
-                        {count}
-                      </span>
+                        {cat.icon}
+                        <span>{cat.label}</span>
+                        <span
+                          className={`text-[10px] font-mono-num px-1.5 py-0.5 rounded-full ${
+                            active ? 'bg-white/15 text-white' : 'bg-[#F3F1EB] text-[#525866]'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative w-full lg:w-72 shrink-0">
+                  <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={rateSearch}
+                    onChange={(e) => setRateSearch(e.target.value)}
+                    placeholder="Search jet wash, gas, PCB..."
+                    aria-label="Search service rates"
+                    className="w-full pl-9 pr-9 py-2 bg-white border border-[#E6E3DC] rounded-xl text-xs font-medium text-[#111318] placeholder-[#94A3B8] focus:outline-none focus:border-[#C81E1E] transition"
+                  />
+                  {rateSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setRateSearch('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#111318] p-1 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
                     </button>
-                  );
-                })}
+                  )}
+                </div>
               </div>
 
               {/* Crisp Service Grid */}
+              {filteredServices.length === 0 ? (
+                <div className="craft-surface rounded-2xl p-10 text-center space-y-3">
+                  <p className="text-base font-bold text-[#111318]">
+                    No matching service rates found for &ldquo;{rateSearch}&rdquo;
+                  </p>
+                  <p className="text-xs text-[#525866]">
+                    Reset search or switch back to All Services to view every fixed {cityConfig.name} rate.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRateSearch('');
+                      onSelectCategory('all');
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#111318] text-white text-xs font-semibold hover:bg-[#242833] transition cursor-pointer"
+                  >
+                    Show All Services
+                  </button>
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {filteredServices.map((svc) => (
                   <article
@@ -383,6 +440,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                   </article>
                 ))}
               </div>
+              )}
 
               {/* Clean Editorial Engineering Feature: Jet Wash Standard */}
               <div className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">

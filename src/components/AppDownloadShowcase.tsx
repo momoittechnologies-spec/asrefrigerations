@@ -119,7 +119,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-num font-bold text-emerald-300">
-                  v1.0.5 · 16.0 MB
+                  v1.0.6 · 16.0 MB
                 </span>
               </div>
 
@@ -131,7 +131,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
               <div className="grid grid-cols-2 gap-2.5 mb-6 text-xs text-slate-200">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>6-Stage Live Tracker</span>
+                  <span>7-Stage Live Tracker</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -185,7 +185,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono-num font-bold text-amber-300">
-                  v1.0.11 · 9.5 MB
+                  v1.0.12 · 9.5 MB
                 </span>
               </div>
 
