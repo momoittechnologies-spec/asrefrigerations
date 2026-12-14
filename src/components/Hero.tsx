@@ -350,12 +350,12 @@ export const Hero: React.FC<HeroProps> = ({
           {/* RIGHT: Asymmetric Photo Montage + Express 30-Sec Dispatch Card */}
           <div className="lg:col-span-6 space-y-4">
             {/* Urban Company Style Photographic Collage */}
-            <div className="grid grid-cols-12 gap-3 h-[210px] sm:h-[250px]">
-              <div className="col-span-7 relative rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
+            <div className="grid grid-cols-12 grid-rows-1 gap-3 h-[210px] sm:h-[248px] overflow-hidden">
+              <div className="col-span-7 relative h-full min-h-0 rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
                 <img
                   src="/ac-jet-wash-illustration.jpg"
                   alt="120-Bar High Pressure AC Jet Wash Service"
-                  className="w-full h-full object-cover"
+                  className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-left">
                   <span className="px-2 py-0.5 rounded-md bg-white/90 text-[#0F172A] text-[10px] font-bold">
@@ -364,19 +364,19 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              <div className="col-span-5 grid grid-rows-2 gap-3">
-                <div className="relative rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
+              <div className="col-span-5 grid grid-rows-2 gap-3 h-full min-h-0">
+                <div className="relative h-full min-h-0 rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
                   <img
                     src="/appliance-repair-illustration.jpg"
                     alt="Refrigerator & Washing Machine Doorstep Repair"
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                   />
                 </div>
-                <div className="relative rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
+                <div className="relative h-full min-h-0 rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
                   <img
                     src="/sameer.jpg"
                     alt="Shaik Sameer Lead Technician"
-                    className="w-full h-full object-cover object-top"
+                    className="absolute inset-0 w-full h-full object-cover object-top"
                   />
                   <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-black/75 to-transparent text-left">
                     <span className="text-[10px] font-bold text-white">
