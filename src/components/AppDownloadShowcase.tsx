@@ -187,7 +187,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono-num font-bold text-amber-300 whitespace-nowrap shrink-0">
-                  v1.0.13 · 9.5 MB
+                  v1.0.14 · 9.1 MB
                 </span>
               </div>
 
@@ -232,7 +232,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/15 hover:border-white/35 text-xs font-semibold text-slate-200 transition"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>APK (9.5 MB)</span>
+                  <span>APK (9.1 MB)</span>
                 </a>
                 <button
                   type="button"

@@ -12,7 +12,10 @@ import {
   AlertCircle,
   QrCode,
   KeyRound,
-  Edit2
+  Edit2,
+  Volume2,
+  VolumeX,
+  BellRing
 } from 'lucide-react';
 import { CityId } from '../data/citiesData';
 import { BookingLead, BookingStatus } from '../types/database';
@@ -76,12 +79,45 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
   const [adminCityFilter, setAdminCityFilter] = useState<'all' | CityId>('all');
   const [activePartnerTechId, setActivePartnerTechId] = useState<string>('tech-sameer-01');
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null);
+  const [chimeEnabled, setChimeEnabled] = useState<boolean>(true);
+  const [newLeadAlertCount, setNewLeadAlertCount] = useState<number>(0);
+  const chimeEnabledRef = React.useRef<boolean>(true);
+  const knownReceivedLeadIdsRef = React.useRef<Set<string> | null>(null);
 
-  // Doorstep Pricing & Dynamic UPI States
-  const [selectedUpiBookingId, setSelectedUpiBookingId] = useState<string | null>(null);
-  const [quotingBookingId, setQuotingBookingId] = useState<string | null>(null);
-  const [quotedPriceInput, setQuotedPriceInput] = useState<string>('');
-  const [quotedItemsInput, setQuotedItemsInput] = useState<string>('');
+  useEffect(() => {
+    chimeEnabledRef.current = chimeEnabled;
+  }, [chimeEnabled]);
+
+  const playDispatchChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const playTone = (freq: number, startOffset: number, duration: number) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.0001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + startOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      };
+
+      playTone(880, 0, 0.16);
+      playTone(1174.66, 0.14, 0.24);
+      setTimeout(() => {
+        ctx.close().catch(() => {});
+      }, 600);
+    } catch {
+      // Ignore autoplay restrictions before user interaction
+    }
+  };
 
   const refreshData = () => {
     setCustomerSession(bookingStore.getCustomerSession());
@@ -89,13 +125,75 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
   };
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      knownReceivedLeadIdsRef.current = null;
+      return;
+    }
     const unsubscribe = bookingStore.subscribeBookingsFromFirestore((merged) => {
       setCustomerSession(bookingStore.getCustomerSession());
       setBookingsList(merged);
+
+      const receivedIds = merged
+        .filter((b) => b.status === 'booking_received')
+        .map((b) => b.id);
+
+      if (knownReceivedLeadIdsRef.current === null) {
+        knownReceivedLeadIdsRef.current = new Set(receivedIds);
+        setNewLeadAlertCount(0);
+        return;
+      }
+
+      const newlyArrived = receivedIds.filter((id) => !knownReceivedLeadIdsRef.current!.has(id));
+      receivedIds.forEach((id) => knownReceivedLeadIdsRef.current!.add(id));
+
+      if (newlyArrived.length > 0) {
+        setNewLeadAlertCount((prev) => prev + newlyArrived.length);
+        if (chimeEnabledRef.current) {
+          playDispatchChime();
+        }
+      }
     });
     return () => unsubscribe();
   }, [isOpen]);
+
+  // Doorstep Pricing & Dynamic UPI States
+  const [selectedUpiBookingId, setSelectedUpiBookingId] = useState<string | null>(null);
+  const [quotingBookingId, setQuotingBookingId] = useState<string | null>(null);
+  const [quotedPriceInput, setQuotedPriceInput] = useState<string>('');
+  const [quotedItemsInput, setQuotedItemsInput] = useState<string>('');
+
+  const renderDispatchChimeControls = () => (
+    <div className="flex items-center gap-2">
+      {newLeadAlertCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setNewLeadAlertCount(0)}
+          title="Click to acknowledge new booking alerts"
+          className="px-2.5 py-1.5 rounded-xl bg-red-600 text-white text-[11px] font-black flex items-center gap-1.5 animate-pulse cursor-pointer shadow-sm"
+        >
+          <BellRing className="w-3.5 h-3.5" />
+          <span>+{newLeadAlertCount} New Lead{newLeadAlertCount > 1 ? 's' : ''}</span>
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          const next = !chimeEnabled;
+          setChimeEnabled(next);
+          if (next) playDispatchChime();
+        }}
+        title={chimeEnabled ? 'Mute live dispatch chime' : 'Enable live dispatch chime'}
+        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border transition cursor-pointer ${
+          chimeEnabled
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+            : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+        }`}
+      >
+        {chimeEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+        <span>{chimeEnabled ? 'Chime On' : 'Muted'}</span>
+      </button>
+    </div>
+  );
 
   const showNotification = (msg: string) => {
     setNotificationMsg(msg);
@@ -308,7 +406,11 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
     ? bookingsList.filter(b => b.customerMobile === customerSession.mobile)
     : [];
 
-  const partnerBookings = bookingsList.filter(b => b.assignedTechnicianId === activePartnerTechId);
+  const partnerBookings = bookingsList.filter(b =>
+    activePartnerTechId === 'tech-bangalore-syed-02'
+      ? (b.assignedTechnicianId === 'tech-bangalore-syed-02' || b.assignedTechnicianId === 'tech-bangalore-syed-00')
+      : b.assignedTechnicianId === activePartnerTechId
+  );
 
   // Status mapping helpers
   const statusMeta: Record<BookingStatus, { label: string; color: string; step: number }> = {
@@ -390,6 +492,11 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
           >
             <span>👑</span>
             <span>Sameer (Admin Dispatch)</span>
+            {newLeadAlertCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black leading-none">
+                {newLeadAlertCount}
+              </span>
+            )}
           </button>
           <button
             onClick={() => setActiveTab('partner')}
@@ -1028,8 +1135,10 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
                 </p>
               </div>
 
-              {/* City Filter Tabs */}
-              <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+              {/* City Filter Tabs & Chime Controls */}
+              <div className="flex flex-wrap items-center gap-2">
+                {renderDispatchChimeControls()}
+                <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
                 <button
                   onClick={() => setAdminCityFilter('all')}
                   className={`px-3 py-1.5 rounded-lg transition ${
@@ -1054,6 +1163,7 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
                 >
                   Bangalore ({bookingsList.filter(b => b.city === 'bangalore').length})
                 </button>
+                </div>
               </div>
             </div>
 
@@ -1473,18 +1583,21 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
                 </p>
               </div>
 
-              {/* Technician Switcher for Testing */}
-              <div className="flex items-center gap-1.5">
-                <label className="text-slate-400 text-xs">Switch Tech:</label>
-                <select
-                  value={activePartnerTechId}
-                  onChange={(e) => setActivePartnerTechId(e.target.value)}
-                  className="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold"
-                >
-                  {TECHNICIANS_REGISTRY.map(t => (
-                    <option key={t.id} value={t.id}>{t.name} ({t.city.toUpperCase()})</option>
-                  ))}
-                </select>
+              {/* Technician Switcher & Chime Controls */}
+              <div className="flex flex-wrap items-center gap-2">
+                {renderDispatchChimeControls()}
+                <div className="flex items-center gap-1.5">
+                  <label className="text-slate-400 text-xs">Switch Tech:</label>
+                  <select
+                    value={activePartnerTechId}
+                    onChange={(e) => setActivePartnerTechId(e.target.value)}
+                    className="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold"
+                  >
+                    {TECHNICIANS_REGISTRY.map(t => (
+                      <option key={t.id} value={t.id}>{t.name} ({t.city.toUpperCase()})</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
