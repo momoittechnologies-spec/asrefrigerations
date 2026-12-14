@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   MapPin,
   ArrowRight,
@@ -12,17 +12,27 @@ import {
   Thermometer,
   Refrigerator,
   Waves,
-  Zap
+  Zap,
+  Calendar
 } from 'lucide-react';
 import { Language } from '../data/translations';
 import { ServiceItem, detectCityFromLocation } from '../data/servicesData';
 import { CityId, CITIES_DATA } from '../data/citiesData';
-import { resolveReverseGeocodedLocation } from '../services/geoLocation';
+import {
+  ActiveGeoLocation,
+  SchedulePreset,
+  ScheduleSelection,
+  formatFriendlyDate,
+  getDateIsoOffset,
+  resolveReverseGeocodedLocation
+} from '../services/geoLocation';
 
 interface HeroProps {
   lang: Language;
   selectedCity?: CityId;
   onSelectCity?: (city: CityId) => void;
+  activeLocation?: ActiveGeoLocation | null;
+  onLocationResolved?: (loc: ActiveGeoLocation) => void;
   onExpressBook: (data: {
     appliance: string;
     issue: string;
@@ -30,6 +40,7 @@ interface HeroProps {
     area: string;
     phone: string;
     name: string;
+    schedule?: ScheduleSelection;
   }) => void;
   onOpenBooking: () => void;
   onSelectCategory: (cat: ServiceItem['category']) => void;
@@ -38,6 +49,8 @@ interface HeroProps {
 export const Hero: React.FC<HeroProps> = ({
   selectedCity = 'kadapa',
   onSelectCity,
+  activeLocation,
+  onLocationResolved,
   onExpressBook,
   onOpenBooking,
   onSelectCategory
@@ -47,11 +60,25 @@ export const Hero: React.FC<HeroProps> = ({
   const [appliance, setAppliance] = useState('AC');
   const [customIssue, setCustomIssue] = useState<string | null>(null);
   const [customArea, setCustomArea] = useState<string | null>(null);
+  const [manualAreaChosen, setManualAreaChosen] = useState(false);
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [gpsDetecting, setGpsDetecting] = useState(false);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [schedulePreset, setSchedulePreset] = useState<SchedulePreset>('express');
+  const [scheduleDate, setScheduleDate] = useState<string>(() => getDateIsoOffset(0));
+  const [scheduleTimeSlot, setScheduleTimeSlot] = useState<string>('Morning (9:00 AM - 12:00 PM)');
+
+  useEffect(() => {
+    if (!manualAreaChosen && activeLocation && activeLocation.city === selectedCity) {
+      setCustomArea(activeLocation.locality);
+      setGpsStatus(
+        `${activeLocation.source === 'gps' ? 'GPS Active' : 'Auto-Located'}: ${activeLocation.displayLabel} (${CITIES_DATA[activeLocation.city].name})`
+      );
+    }
+  }, [activeLocation, selectedCity, manualAreaChosen]);
 
   const issueOptions: Record<string, string[]> = {
     AC:
@@ -121,10 +148,19 @@ export const Hero: React.FC<HeroProps> = ({
         if (onSelectCity && geo.city !== selectedCity) {
           onSelectCity(geo.city);
         }
+        setManualAreaChosen(false);
         setCustomArea(geo.locality);
+        if (onLocationResolved) {
+          onLocationResolved({
+            ...geo,
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            source: 'gps'
+          });
+        }
         setGpsDetecting(false);
         setGpsStatus(
-          `Detected: ${geo.displayLabel} (${CITIES_DATA[geo.city].name})`
+          `GPS Active: ${geo.displayLabel} (${CITIES_DATA[geo.city].name})`
         );
       },
       () => {
@@ -147,13 +183,31 @@ export const Hero: React.FC<HeroProps> = ({
     if (detected !== selectedCity && onSelectCity) {
       onSelectCity(detected);
     }
+    const resolvedDate =
+      schedulePreset === 'express'
+        ? 'Today'
+        : schedulePreset === 'today'
+          ? getDateIsoOffset(0)
+          : schedulePreset === 'tomorrow'
+            ? getDateIsoOffset(1)
+            : schedulePreset === 'next_week'
+              ? getDateIsoOffset(7)
+              : scheduleDate || getDateIsoOffset(0);
+    const resolvedSlot =
+      schedulePreset === 'express' ? 'Immediate Urgent Visit (Within 60 Mins)' : scheduleTimeSlot;
+
     onExpressBook({
       appliance,
       issue,
       city: detected || selectedCity,
       area: area.trim() || cityConfig.localities[0],
       phone: phone.trim(),
-      name: name.trim() || 'Customer'
+      name: name.trim() || 'Customer',
+      schedule: {
+        preset: schedulePreset,
+        date: resolvedDate,
+        timeSlot: resolvedSlot
+      }
     });
   };
 
@@ -453,7 +507,10 @@ export const Hero: React.FC<HeroProps> = ({
                       <select
                         id="hero-area"
                         value={area}
-                        onChange={(e) => setCustomArea(e.target.value)}
+                        onChange={(e) => {
+                          setManualAreaChosen(true);
+                          setCustomArea(e.target.value);
+                        }}
                         className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#0F172A] focus:outline-none text-xs font-semibold text-[#0F172A]"
                       >
                         {!cityConfig.localities.includes(area) && (
@@ -475,6 +532,90 @@ export const Hero: React.FC<HeroProps> = ({
                     <span>{gpsStatus}</span>
                   </p>
                 )}
+
+                {/* Flexible Service Timing Picker */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#525866] flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-[#C81E1E]" />
+                      When do you need service?
+                    </span>
+                    {schedulePreset !== 'express' && (
+                      <span className="text-[10px] font-bold text-[#0F172A] font-mono-num">
+                        {formatFriendlyDate(
+                          schedulePreset === 'today'
+                            ? getDateIsoOffset(0)
+                            : schedulePreset === 'tomorrow'
+                              ? getDateIsoOffset(1)
+                              : schedulePreset === 'next_week'
+                                ? getDateIsoOffset(7)
+                                : scheduleDate
+                        )}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    {(
+                      [
+                        { id: 'express', label: '⚡ 60 Mins' },
+                        { id: 'today', label: 'Today' },
+                        { id: 'tomorrow', label: 'Tomorrow' },
+                        { id: 'next_week', label: 'Next Week' },
+                        { id: 'custom', label: 'Pick Date' }
+                      ] as const
+                    ).map((opt) => {
+                      const active = schedulePreset === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setSchedulePreset(opt.id);
+                            if (opt.id === 'today') setScheduleDate(getDateIsoOffset(0));
+                            if (opt.id === 'tomorrow') setScheduleDate(getDateIsoOffset(1));
+                            if (opt.id === 'next_week') setScheduleDate(getDateIsoOffset(7));
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 cursor-pointer border ${
+                            active
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-white text-[#525866] border-[#E5E7EB] hover:text-[#0F172A]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {schedulePreset !== 'express' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-fadeIn">
+                      {schedulePreset === 'custom' && (
+                        <input
+                          type="date"
+                          aria-label="Choose service date"
+                          min={getDateIsoOffset(0)}
+                          value={scheduleDate}
+                          onChange={(e) => setScheduleDate(e.target.value)}
+                          className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#0F172A] focus:outline-none text-xs font-semibold text-[#0F172A]"
+                        />
+                      )}
+                      <select
+                        aria-label="Preferred time slot"
+                        value={scheduleTimeSlot}
+                        onChange={(e) => setScheduleTimeSlot(e.target.value)}
+                        className={`w-full px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] focus:border-[#0F172A] focus:outline-none text-xs font-semibold text-[#0F172A] ${
+                          schedulePreset !== 'custom' ? 'sm:col-span-2' : ''
+                        }`}
+                      >
+                        <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                        <option value="Afternoon (12:00 PM - 3:00 PM)">Afternoon (12:00 PM - 3:00 PM)</option>
+                        <option value="Evening (3:00 PM - 7:00 PM)">Evening (3:00 PM - 7:00 PM)</option>
+                        <option value="Evening Late (7:00 PM - 9:00 PM)">Evening Late (7:00 PM - 9:00 PM)</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
 
                 {/* Phone + Name + CTA */}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
@@ -518,7 +659,13 @@ export const Hero: React.FC<HeroProps> = ({
                       type="submit"
                       className="w-full py-2.5 px-4 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5 craft-pill-press"
                     >
-                      <span>Confirm 60-Min Slot</span>
+                      <span>
+                        {schedulePreset === 'express'
+                          ? 'Confirm 60-Min Slot'
+                          : schedulePreset === 'tomorrow'
+                            ? 'Book for Tomorrow'
+                            : 'Schedule Service Slot'}
+                      </span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

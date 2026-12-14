@@ -119,7 +119,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono-num font-bold text-emerald-300 whitespace-nowrap shrink-0">
-                  v1.0.6 · 16.0 MB
+                  v1.0.7 · 16.0 MB
                 </span>
               </div>
 
@@ -187,7 +187,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono-num font-bold text-amber-300 whitespace-nowrap shrink-0">
-                  v1.0.12 · 9.5 MB
+                  v1.0.13 · 9.5 MB
                 </span>
               </div>
 

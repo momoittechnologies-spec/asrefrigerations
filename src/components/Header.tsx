@@ -14,6 +14,7 @@ import {
 import { Language } from '../data/translations';
 import { CityId, CITIES_DATA } from '../data/citiesData';
 import { getServicesForCity, ServiceItem } from '../data/servicesData';
+import { ActiveGeoLocation } from '../services/geoLocation';
 
 interface HeaderProps {
   lang: Language;
@@ -23,6 +24,7 @@ interface HeaderProps {
   onOpenQr: () => void;
   onOpenPortals: () => void;
   onOpenCityModal?: () => void;
+  activeLocation?: ActiveGeoLocation | null;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
 }
@@ -34,6 +36,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenQr,
   onOpenPortals,
   onOpenCityModal,
+  activeLocation,
   searchQuery = '',
   onSearchChange
 }) => {
@@ -119,11 +122,27 @@ export const Header: React.FC<HeaderProps> = ({
                     setCityDropdownOpen((v) => !v);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] hover:border-[#0F172A]/30 text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press"
-                title="Switch service city (Kadapa / Bangalore)"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] hover:border-[#0F172A]/30 text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press max-w-[175px] sm:max-w-[220px]"
+                title={
+                  activeLocation?.locality
+                    ? `Active location: ${activeLocation.locality}, ${cityConfig.name}`
+                    : 'Switch service city (Kadapa / Bangalore)'
+                }
               >
-                <MapPin className="w-3.5 h-3.5 text-[#C81E1E] shrink-0" />
-                <span>{cityConfig.name}</span>
+                <span className="relative flex items-center justify-center shrink-0">
+                  <MapPin className="w-3.5 h-3.5 text-[#C81E1E]" />
+                  {activeLocation && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5 ring-1 ring-white"
+                      title="Location Active"
+                    />
+                  )}
+                </span>
+                <span className="truncate">
+                  {activeLocation?.locality && activeLocation.city === selectedCity
+                    ? `${cityConfig.name} · ${activeLocation.locality.replace(/\s*\([^)]*\)\s*/g, '')}`
+                    : cityConfig.name}
+                </span>
                 <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
               </button>
 

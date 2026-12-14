@@ -9,6 +9,47 @@ export interface ReverseGeoResult {
   displayLabel: string;
 }
 
+export interface ActiveGeoLocation extends ReverseGeoResult {
+  latitude?: number;
+  longitude?: number;
+  source: 'gps' | 'ip';
+}
+
+export type SchedulePreset = 'express' | 'today' | 'tomorrow' | 'next_week' | 'custom';
+
+export interface ScheduleSelection {
+  preset: SchedulePreset;
+  date: string;
+  timeSlot: string;
+}
+
+export function getDateIsoOffset(daysFromToday: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function formatFriendlyDate(isoDate: string): string {
+  if (!isoDate || isoDate === 'Today') return 'Today';
+  const today = getDateIsoOffset(0);
+  const tomorrow = getDateIsoOffset(1);
+  if (isoDate === today) return 'Today';
+  if (isoDate === tomorrow) return 'Tomorrow';
+  try {
+    const parsed = new Date(`${isoDate}T00:00:00`);
+    return parsed.toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short'
+    });
+  } catch {
+    return isoDate;
+  }
+}
+
 const LOCALITY_SYNONYMS: { needle: string; target: string }[] = [
   { needle: 'mariyapuram', target: 'Mariapuram (HQ / Workshop)' },
   { needle: 'mariapuram', target: 'Mariapuram (HQ / Workshop)' },
@@ -99,10 +140,7 @@ function matchCatalogLocality(candidates: string[], city: CityId): string | null
 
     const direct = targetLocalities.find((loc) => {
       const locCore = loc.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
-      return (
-        clean.includes(locCore) ||
-        locCore.includes(clean)
-      );
+      return clean.includes(locCore) || locCore.includes(clean);
     });
     if (direct) return direct;
   }
@@ -202,8 +240,76 @@ export async function resolveReverseGeocodedLocation(
   return {
     city: detectedCity,
     locality: resolvedLocality,
-    streetAddress: dedupedStreet || (specificFallback ? `${specificFallback}, ${CITIES_DATA[detectedCity].name}` : ''),
+    streetAddress:
+      dedupedStreet ||
+      (specificFallback ? `${specificFallback}, ${CITIES_DATA[detectedCity].name}` : ''),
     isMatchedFromCatalog: Boolean(matched),
     displayLabel: resolvedLocality
   };
+}
+
+export async function resolveIpFallbackLocation(): Promise<ActiveGeoLocation | null> {
+  try {
+    const res = await fetch(
+      'https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en'
+    );
+    if (!res.ok) return null;
+    const bdc = await res.json();
+    const lat = typeof bdc.latitude === 'number' ? bdc.latitude : undefined;
+    const lng = typeof bdc.longitude === 'number' ? bdc.longitude : undefined;
+    const textHint = [bdc.city, bdc.locality, bdc.principalSubdivision].filter(Boolean).join(' ');
+    const city = detectCityFromLocation(textHint, lat, lng);
+    const infoList = Array.isArray(bdc?.localityInfo?.administrative)
+      ? bdc.localityInfo.administrative
+      : [];
+    const candidates = [
+      bdc.locality,
+      bdc.city,
+      ...infoList.map((i: { name?: string }) => i?.name)
+    ].filter((v): v is string => typeof v === 'string' && v.trim().length > 0 && !isBroadRegion(v));
+
+    const matched = matchCatalogLocality(candidates, city);
+    const specificFallback = candidates.find((c) => !isBroadRegion(c));
+    const locality = matched || specificFallback || CITIES_DATA[city].localities[0];
+
+    return {
+      city,
+      locality,
+      streetAddress: specificFallback ? `${specificFallback}, ${CITIES_DATA[city].name}` : '',
+      isMatchedFromCatalog: Boolean(matched),
+      displayLabel: locality,
+      latitude: lat,
+      longitude: lng,
+      source: 'ip'
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function resolveStartupLocation(): Promise<ActiveGeoLocation | null> {
+  return new Promise((resolve) => {
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const geo = await resolveReverseGeocodedLocation(lat, lng);
+          resolve({
+            ...geo,
+            latitude: lat,
+            longitude: lng,
+            source: 'gps'
+          });
+        },
+        async () => {
+          const ipLoc = await resolveIpFallbackLocation();
+          resolve(ipLoc);
+        },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 }
+      );
+    } else {
+      resolveIpFallbackLocation().then(resolve);
+    }
+  });
 }

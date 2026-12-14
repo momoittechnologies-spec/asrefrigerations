@@ -15,6 +15,7 @@ import { PortalHubModal } from './components/PortalHubModal';
 import { BookingModal } from './components/BookingModal';
 import { MobileStickyBar } from './components/MobileStickyBar';
 import { CitySelectModal } from './components/CitySelectModal';
+import { ActiveGeoLocation, ScheduleSelection, resolveStartupLocation } from './services/geoLocation';
 
 export function App() {
   const [lang] = useState<Language>('en');
@@ -76,6 +77,7 @@ export function App() {
 
   const [selectedCategory, setSelectedCategory] = useState<ServiceItem['category'] | 'all'>('all');
   const [globalSearchQuery, setGlobalSearchQuery] = useState<string>('');
+  const [activeLocation, setActiveLocation] = useState<ActiveGeoLocation | null>(null);
   const [preSelectedService, setPreSelectedService] = useState<ServiceItem | null>(null);
   const [preSelectedQuantity, setPreSelectedQuantity] = useState<number>(1);
   const [preSelectedPrice, setPreSelectedPrice] = useState<number | undefined>(undefined);
@@ -85,6 +87,27 @@ export function App() {
     area?: string;
     notes?: string;
   } | null>(null);
+  const [preFilledSchedule, setPreFilledSchedule] = useState<ScheduleSelection | null>(null);
+
+  // Strict automatic location activation immediately on website load
+  React.useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const hasExplicitUrlCity = Boolean(params.get('city'));
+    resolveStartupLocation().then((loc) => {
+      if (!active || !loc) return;
+      setActiveLocation(loc);
+      if (!hasExplicitUrlCity) {
+        setSelectedCity(loc.city);
+        try {
+          localStorage.setItem('as_city', loc.city);
+        } catch {}
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleExpressBook = (data: {
     appliance: string;
@@ -93,6 +116,7 @@ export function App() {
     area: string;
     phone: string;
     name: string;
+    schedule?: ScheduleSelection;
   }) => {
     if (data.city && data.city !== selectedCity) {
       handleSelectCity(data.city);
@@ -109,6 +133,7 @@ export function App() {
       area: data.area,
       notes: `${data.appliance}: ${data.issue}`
     });
+    setPreFilledSchedule(data.schedule || null);
     setBookingModalOpen(true);
   };
 
@@ -153,6 +178,7 @@ export function App() {
         selectedCity={selectedCity}
         onSelectCity={handleSelectCity}
         onOpenCityModal={() => setCityModalOpen(true)}
+        activeLocation={activeLocation}
         searchQuery={globalSearchQuery}
         onSearchChange={(q) => {
           setGlobalSearchQuery(q);
@@ -164,6 +190,7 @@ export function App() {
           setPreSelectedService(null);
           setPreSelectedPrice(undefined);
           setPreFilledContact(null);
+          setPreFilledSchedule(null);
           setBookingModalOpen(true);
         }}
         onOpenQr={() => setQrModalOpen(true)}
@@ -175,11 +202,14 @@ export function App() {
           lang={lang}
           selectedCity={selectedCity}
           onSelectCity={handleSelectCity}
+          activeLocation={activeLocation}
+          onLocationResolved={(loc) => setActiveLocation(loc)}
           onExpressBook={handleExpressBook}
           onOpenBooking={() => {
             setPreSelectedService(null);
             setPreSelectedPrice(undefined);
             setPreFilledContact(null);
+            setPreFilledSchedule(null);
             setBookingModalOpen(true);
           }}
           onSelectCategory={(cat) => {
@@ -247,10 +277,13 @@ export function App() {
         onClose={() => setBookingModalOpen(false)}
         selectedCity={selectedCity}
         onSelectCity={handleSelectCity}
+        activeLocation={activeLocation}
+        onLocationResolved={(loc) => setActiveLocation(loc)}
         preSelectedService={preSelectedService}
         preSelectedQuantity={preSelectedQuantity}
         preSelectedPrice={preSelectedPrice}
         preFilledContact={preFilledContact}
+        preFilledSchedule={preFilledSchedule}
         onOpenPortals={() => {
           setBookingModalOpen(false);
           setPortalsModalOpen(true);

@@ -7,22 +7,26 @@ import {
   CheckCircle2, 
   Phone, 
   User, 
-  Sparkles, 
   ArrowRight, 
   MessageSquare, 
   Wrench, 
   Zap, 
-  Navigation, 
-  UserCheck,
-  Download,
-  Smartphone
+  Navigation,
+  Tag
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { SERVICES_DATA, ServiceItem, getServicesForCity } from '../data/servicesData';
 import { Language } from '../data/translations';
 import { CityId, CITIES_DATA } from '../data/citiesData';
 import { bookingStore, CustomerUser } from '../services/bookingStore';
-import { resolveReverseGeocodedLocation } from '../services/geoLocation';
+import {
+  ActiveGeoLocation,
+  SchedulePreset,
+  ScheduleSelection,
+  formatFriendlyDate,
+  getDateIsoOffset,
+  resolveReverseGeocodedLocation
+} from '../services/geoLocation';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -30,6 +34,8 @@ interface BookingModalProps {
   lang: Language;
   selectedCity?: CityId;
   onSelectCity?: (city: CityId) => void;
+  activeLocation?: ActiveGeoLocation | null;
+  onLocationResolved?: (loc: ActiveGeoLocation) => void;
   preSelectedService?: ServiceItem | null;
   preSelectedQuantity?: number;
   preSelectedPrice?: number;
@@ -39,37 +45,38 @@ interface BookingModalProps {
     area?: string;
     notes?: string;
   } | null;
+  preFilledSchedule?: ScheduleSelection | null;
   onOpenPortals?: () => void;
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
   onClose,
-  lang,
   selectedCity = 'kadapa',
   onSelectCity,
+  activeLocation,
+  onLocationResolved,
   preSelectedService,
   preSelectedQuantity = 1,
   preSelectedPrice,
   preFilledContact,
+  preFilledSchedule,
   onOpenPortals
 }) => {
   const [modalCity, setModalCity] = useState<CityId>(selectedCity);
   const cityConfig = CITIES_DATA[modalCity];
   const [locationErrorGuide, setLocationErrorGuide] = useState<boolean>(false);
 
-  // Booking mode: Express 60-min priority dispatch (default) vs scheduled
-  const [isExpressMode, setIsExpressMode] = useState<boolean>(true);
+  // Flexible Booking Scheduling
+  const [schedulePreset, setSchedulePreset] = useState<SchedulePreset>('express');
+  const isExpressMode = schedulePreset === 'express';
 
   const [selectedService, setSelectedService] = useState<ServiceItem>(
     preSelectedService || (selectedCity === 'bangalore' ? getServicesForCity('bangalore')[0] : SERVICES_DATA[1])
   );
   const [quantity, setQuantity] = useState<number>(preSelectedQuantity);
-  const [slot, setSlot] = useState<string>('Immediate Urgent Visit (Within 60 Mins)');
-  const [date, setDate] = useState<string>(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
+  const [slot, setSlot] = useState<string>('Morning (9:00 AM - 12:00 PM)');
+  const [date, setDate] = useState<string>(() => getDateIsoOffset(0));
   const [area, setArea] = useState<string>(cityConfig.localities[0]);
   const [streetAddress, setStreetAddress] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
@@ -99,10 +106,51 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     if (isOpen && preFilledContact) {
       if (preFilledContact.name) setCustomerName(preFilledContact.name);
       if (preFilledContact.phone) setCustomerPhone(preFilledContact.phone);
-      if (preFilledContact.area) setArea(preFilledContact.area);
+      if (preFilledContact.area) {
+        gpsLocalityLockedRef.current = true;
+        setArea(preFilledContact.area);
+      }
       if (preFilledContact.notes) setNotes(preFilledContact.notes);
     }
   }, [isOpen, preFilledContact]);
+
+  useEffect(() => {
+    if (isOpen && preFilledSchedule) {
+      setSchedulePreset(preFilledSchedule.preset);
+      if (preFilledSchedule.date && preFilledSchedule.date !== 'Today') {
+        setDate(preFilledSchedule.date);
+      } else {
+        setDate(getDateIsoOffset(0));
+      }
+      if (preFilledSchedule.preset !== 'express' && preFilledSchedule.timeSlot) {
+        setSlot(preFilledSchedule.timeSlot);
+      }
+    }
+  }, [isOpen, preFilledSchedule]);
+
+  useEffect(() => {
+    if (
+      isOpen &&
+      !gpsLocalityLockedRef.current &&
+      activeLocation &&
+      activeLocation.city === modalCity
+    ) {
+      setArea(activeLocation.locality);
+      if (!streetAddress && activeLocation.streetAddress) {
+        setStreetAddress(activeLocation.streetAddress);
+      }
+      if (
+        !gpsCoords &&
+        typeof activeLocation.latitude === 'number' &&
+        typeof activeLocation.longitude === 'number'
+      ) {
+        setGpsCoords({ lat: activeLocation.latitude, lng: activeLocation.longitude });
+        setGpsStatusText(
+          `✓ Active Location: ${activeLocation.displayLabel}, ${CITIES_DATA[activeLocation.city].name}`
+        );
+      }
+    }
+  }, [isOpen, activeLocation, modalCity]);
 
   useEffect(() => {
     if (!gpsLocalityLockedRef.current) {
@@ -189,6 +237,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         setArea(geo.locality);
         if (geo.streetAddress) {
           setStreetAddress(geo.streetAddress);
+        }
+        if (onLocationResolved) {
+          onLocationResolved({
+            ...geo,
+            latitude: lat,
+            longitude: lng,
+            source: 'gps'
+          });
         }
 
         setLocating(false);
@@ -398,29 +454,48 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </a>
             </div>
 
-            {/* Fast-Track Mode Toggle: Express 60-Min vs Custom Schedule */}
-            <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-4 text-xs font-black">
-              <button
-                type="button"
-                onClick={() => setIsExpressMode(true)}
-                className={`py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  isExpressMode ? 'bg-red-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-300" />
-                <span>⚡ Express 60-Min</span>
-                <span className="text-[9px] bg-white/20 px-1.5 py-0.2 rounded font-black">Fastest</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsExpressMode(false)}
-                className={`py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  !isExpressMode ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>📅 Schedule Later</span>
-              </button>
+            {/* Flexible Schedule Selector: 60-Min Express, Today, Tomorrow, Next Week, or Any Date */}
+            <div className="mb-4 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span>Preferred Service Timing</span>
+                <span className="text-slate-900 normal-case font-semibold">
+                  {isExpressMode ? 'Urgent 60-Min Dispatch' : `${formatFriendlyDate(date)} · ${slot.split(' (')[0]}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                {(
+                  [
+                    { id: 'express', label: '⚡ 60 Mins' },
+                    { id: 'today', label: 'Today' },
+                    { id: 'tomorrow', label: 'Tomorrow' },
+                    { id: 'next_week', label: 'Next Week' },
+                    { id: 'custom', label: 'Particular Date' }
+                  ] as const
+                ).map((tab) => {
+                  const active = schedulePreset === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setSchedulePreset(tab.id);
+                        if (tab.id === 'today') setDate(getDateIsoOffset(0));
+                        if (tab.id === 'tomorrow') setDate(getDateIsoOffset(1));
+                        if (tab.id === 'next_week') setDate(getDateIsoOffset(7));
+                      }}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold transition shrink-0 cursor-pointer border ${
+                        active
+                          ? tab.id === 'express'
+                            ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                            : 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -460,38 +535,44 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 )}
               </div>
 
-              {/* Date & Slot (Only displayed if customer selects "Schedule Later") */}
+              {/* Date & Slot (Displayed for Today, Tomorrow, Next Week, or Particular Date) */}
               {!isExpressMode && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200 animate-fadeIn">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                      Preferred Date
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500 font-semibold"
-                    />
-                  </div>
+                <div className="space-y-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200 animate-fadeIn">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-red-600" />
+                        Service Date ({formatFriendlyDate(date)})
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        min={getDateIsoOffset(0)}
+                        value={date}
+                        onChange={(e) => {
+                          setSchedulePreset('custom');
+                          setDate(e.target.value);
+                        }}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 bg-white focus:outline-none focus:border-red-500 font-semibold"
+                      />
+                    </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-slate-500" />
-                      Preferred Time Slot
-                    </label>
-                    <select
-                      value={slot}
-                      onChange={(e) => setSlot(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-red-500 font-semibold"
-                    >
-                      <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
-                      <option value="Afternoon (12:00 PM - 3:00 PM)">Afternoon (12:00 PM - 3:00 PM)</option>
-                      <option value="Evening (3:00 PM - 7:00 PM)">Evening (3:00 PM - 7:00 PM)</option>
-                      <option value="Immediate Urgent Visit (Within 60 Mins)">Urgent (Within 60 Mins)</option>
-                    </select>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-slate-500" />
+                        Preferred Time Window
+                      </label>
+                      <select
+                        value={slot}
+                        onChange={(e) => setSlot(e.target.value)}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 bg-white focus:outline-none focus:border-red-500 font-semibold"
+                      >
+                        <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                        <option value="Afternoon (12:00 PM - 3:00 PM)">Afternoon (12:00 PM - 3:00 PM)</option>
+                        <option value="Evening (3:00 PM - 7:00 PM)">Evening (3:00 PM - 7:00 PM)</option>
+                        <option value="Evening Late (7:00 PM - 9:00 PM)">Evening Late (7:00 PM - 9:00 PM)</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               )}
@@ -697,6 +778,38 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 )}
               </div>
 
+              {/* Promo / Offer Code (INSTA100) */}
+              {!isFluctuatingPrice && (
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Tag className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                    <input
+                      type="text"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                      placeholder="Have offer code? Enter INSTA100 (₹100 Off)"
+                      className="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-red-500 uppercase"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer shrink-0"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {couponMessage && (
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        discount > 0 ? 'text-emerald-700' : 'text-red-600'
+                      }`}
+                    >
+                      {couponMessage}
+                    </p>
+                  )}
+                </div>
+              )}
+
               {/* Submit CTA Button */}
               <div className="pt-2">
                 <button
@@ -713,7 +826,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     <>
                       <Zap className="w-4 h-4 text-amber-300" />
                       <span>
-                        {isExpressMode ? "Confirm 60-Min Doorstep Dispatch" : "Confirm Doorstep Service Booking"}
+                        {isExpressMode
+                          ? 'Confirm 60-Min Doorstep Dispatch'
+                          : `Confirm ${formatFriendlyDate(date)} Slot Booking`}
                       </span>
                       <ArrowRight className="w-4 h-4" />
                     </>
