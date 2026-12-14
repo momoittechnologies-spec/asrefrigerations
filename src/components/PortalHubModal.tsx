@@ -326,8 +326,11 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
     under_review: { label: 'Under Review', color: 'bg-amber-50 text-amber-700 border-amber-200', step: 2 },
     technician_assigned: { label: 'Technician Assigned', color: 'bg-blue-50 text-blue-700 border-blue-200', step: 3 },
     technician_on_the_way: { label: 'Technician on the Way', color: 'bg-purple-50 text-purple-700 border-purple-200', step: 4 },
+    at_doorstep: { label: 'Arrived at Doorstep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200', step: 5 },
+    inspection_done: { label: 'Inspection Complete', color: 'bg-teal-50 text-teal-700 border-teal-200', step: 5 },
     service_in_progress: { label: 'Service in Progress', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', step: 5 },
-    completed: { label: 'Service Completed', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', step: 6 },
+    bill_locked: { label: 'Final Bill Ready', color: 'bg-amber-50 text-amber-700 border-amber-200', step: 6 },
+    completed: { label: 'Service Completed', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', step: 7 },
     cancelled: { label: 'Cancelled', color: 'bg-slate-100 text-slate-700 border-slate-300', step: 0 }
   };
 
@@ -1331,8 +1334,11 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
                           <option value="under_review">2. Under Review</option>
                           <option value="technician_assigned">3. Technician Assigned</option>
                           <option value="technician_on_the_way">4. Technician on the Way</option>
-                          <option value="service_in_progress">5. Service in Progress</option>
-                          <option value="completed">6. Completed</option>
+                          <option value="at_doorstep">5. Arrived at Doorstep</option>
+                          <option value="inspection_done">6. Inspection Done</option>
+                          <option value="service_in_progress">7. Service in Progress</option>
+                          <option value="bill_locked">8. Final Bill Locked</option>
+                          <option value="completed">9. Completed</option>
                           <option value="cancelled">Cancelled</option>
                         </select>
                       </div>

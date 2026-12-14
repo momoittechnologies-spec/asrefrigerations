@@ -4,12 +4,15 @@ export type UserRole = 'customer' | 'technician' | 'admin';
 
 export type BookingStatus = 
   | 'booking_received'      // Booking placed / received
-  | 'under_review'         // Shaik Sameer or team reviewing symptoms
-  | 'technician_assigned'  // Assigned to Sameer (Primary) or Partner Tech (Secondary)
-  | 'technician_on_the_way'// Traveling to customer doorstep
-  | 'service_in_progress'  // At customer doorstep, repair/wash ongoing
-  | 'completed'            // Service completed, payment collected
-  | 'cancelled';           // Cancelled
+  | 'under_review'          // Shaik Sameer or team reviewing symptoms
+  | 'technician_assigned'   // Assigned to Sameer (Primary) or Partner Tech
+  | 'technician_on_the_way' // Traveling to customer doorstep
+  | 'at_doorstep'           // Arrived at customer doorstep
+  | 'inspection_done'       // Inspection completed / diagnosis ready
+  | 'service_in_progress'   // At customer doorstep, repair/wash ongoing
+  | 'bill_locked'           // Final quote/bill locked by technician
+  | 'completed'             // Service completed, payment collected
+  | 'cancelled';            // Cancelled
 
 export type PaymentMethod = 'UPI' | 'CASH';
 export type PaymentStatus = 'PENDING' | 'PAID';

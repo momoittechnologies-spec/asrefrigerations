@@ -14,7 +14,15 @@ service cloud.firestore {
       allow create: if true;
       allow read: if true;
       allow update: if request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['status', 'statusHistory', 'assignedTechnicianId', 'assignedTechnicianName', 'notes']);
+        .hasAny(['status', 'statusHistory', 'assignedTechnicianId', 'assignedTechnicianName', 'assignedTechnicianPhone', 'finalPrice', 'partsCost', 'laborCost', 'quoteStatus', 'quoteLockedAt', 'paymentMode', 'paymentMethod', 'paymentStatus', 'isPaid', 'paidAt', 'updatedAt', 'notes']);
+    }
+
+    match /partners/{phone} {
+      allow read, write: if true;
+    }
+
+    match /partner_applications/{phone} {
+      allow read, write: if true;
     }
 
     // Technicians registry:

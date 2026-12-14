@@ -110,7 +110,11 @@ class BookingStoreService {
 
       if (booking.finalPrice !== undefined) payload.finalPrice = booking.finalPrice;
       if (booking.paymentStatus) payload.paymentStatus = booking.paymentStatus;
-      if (booking.paymentMethod) payload.paymentMethod = booking.paymentMethod;
+      if (booking.paymentMethod) {
+        payload.paymentMethod = booking.paymentMethod;
+        payload.paymentMode = booking.paymentMethod;
+      }
+      payload.isPaid = booking.paymentStatus === 'PAID' || booking.status === 'completed';
 
       await setDoc(doc(db, 'bookings', booking.id), payload, { merge: true });
       return true;
