@@ -2777,6 +2777,21 @@
       const techName = b.assignedTechnicianName || (b.city === 'kadapa' ? 'Shaik Sameer' : 'Syed (Branch Lead)');
       const amount = b.finalPrice || b.estimatedPrice || 499;
 
+      const items = Array.isArray(b.billItems) && b.billItems.length > 0
+        ? b.billItems
+        : [{ title: b.serviceTitle || 'Appliance Service', category: b.applianceType || 'Service', amount, quantity: 1 }];
+      const itemRowsHtml = items.map((it) => {
+        const qty = Math.max(1, Number(it.quantity) || 1);
+        const unit = Number(it.amount) || 0;
+        const lineTotal = unit * qty;
+        return `
+          <div class="flex justify-between text-slate-700 py-0.5">
+            <span>${qty > 1 ? qty + '× ' : ''}${it.title} <span class="text-[10px] text-slate-400">(${it.category || 'Service'})</span></span>
+            <span class="font-mono">₹${lineTotal}</span>
+          </div>
+        `;
+      }).join('');
+
       document.getElementById('invoiceDetailsBody').innerHTML = `
         <div class="p-3 bg-slate-50 rounded-xl space-y-1">
           <div class="flex justify-between font-bold">
@@ -2803,13 +2818,10 @@
 
         <div class="border-t border-b border-slate-200 py-2 space-y-1">
           <div class="flex justify-between font-bold">
-            <span>Service Description</span>
+            <span>Service Description (${items.length} item${items.length > 1 ? 's' : ''})</span>
             <span>Amount</span>
           </div>
-          <div class="flex justify-between text-slate-700">
-            <span>${b.serviceTitle}</span>
-            <span class="font-mono">₹${amount}</span>
-          </div>
+          ${itemRowsHtml}
         </div>
 
         <div class="flex justify-between text-sm font-black pt-1">
@@ -2837,7 +2849,16 @@
       const helplinePhone = (b.city === 'kadapa') ? '+91 78158 51330' : '+91 80732 32064';
       const techName = b.assignedTechnicianName || (b.city === 'kadapa' ? 'Shaik Sameer' : 'Syed (Branch Lead)');
 
-      const msg = `*🧾 SERVICE RECEIPT - AS REFRIGERATIONS*\nInvoice No: #INV-${b.id}\nCustomer: ${b.customerName}\nTerritory: ${(b.city || 'Kadapa').toUpperCase()}\nService: ${b.serviceTitle}\nTotal Paid: Rs. ${amount}\nGuarantee: 30-Day Doorstep Service Guarantee\nTechnician: ${techName}\nBranch Helpline: ${helplinePhone}\n\nThank you for choosing AS Refrigerations!`;
+      const items = Array.isArray(b.billItems) && b.billItems.length > 0
+        ? b.billItems
+        : [{ title: b.serviceTitle || 'Appliance Service', amount, quantity: 1 }];
+      const itemsText = items.map((it, idx) => {
+        const qty = Math.max(1, Number(it.quantity) || 1);
+        const lineTotal = (Number(it.amount) || 0) * qty;
+        return `${idx + 1}. ${qty > 1 ? qty + '× ' : ''}${it.title} - Rs. ${lineTotal}`;
+      }).join('\n');
+
+      const msg = `*🧾 SERVICE RECEIPT - AS REFRIGERATIONS*\nInvoice No: #INV-${b.id}\nCustomer: ${b.customerName}\nTerritory: ${(b.city || 'Kadapa').toUpperCase()}\n\n*Itemized Services (${items.length}):*\n${itemsText}\n\n*Total Paid:* Rs. ${amount}\nGuarantee: 30-Day Doorstep Service Guarantee\nTechnician: ${techName}\nBranch Helpline: ${helplinePhone}\n\nThank you for choosing AS Refrigerations!`;
       window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
