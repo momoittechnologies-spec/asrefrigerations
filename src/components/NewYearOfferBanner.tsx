@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
   Calendar,
@@ -22,6 +22,17 @@ export const NewYearOfferBanner: React.FC<NewYearOfferBannerProps> = ({
 }) => {
   const [posterZoomOpen, setPosterZoomOpen] = useState(false);
   const cityConfig = CITIES_DATA[selectedCity];
+
+  useEffect(() => {
+    if (!posterZoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPosterZoomOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [posterZoomOpen]);
 
   return (
     <section
@@ -131,29 +142,37 @@ export const NewYearOfferBanner: React.FC<NewYearOfferBannerProps> = ({
       {/* Fullscreen Lightbox Modal */}
       {posterZoomOpen && (
         <div
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="New Year 2027 Special Offers Poster Preview"
+          className="fixed inset-0 z-[999] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setPosterZoomOpen(false)}
         >
           <div
-            className="relative max-w-4xl w-full rounded-2xl overflow-hidden bg-[#0F172A] border border-white/15 shadow-2xl"
+            className="relative max-w-4xl w-full rounded-2xl overflow-hidden bg-[#0F172A] border border-white/15 shadow-2xl flex flex-col max-h-[92vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              onClick={() => setPosterZoomOpen(false)}
-              aria-label="Close poster preview"
-              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center border border-white/20 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center justify-between px-4 py-2.5 bg-[#111318] border-b border-white/10">
+              <span className="text-xs font-bold text-amber-300">
+                New Year 2027 Special Offers · Poster Preview
+              </span>
+              <button
+                type="button"
+                onClick={() => setPosterZoomOpen(false)}
+                aria-label="Close poster preview"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-white/15 cursor-pointer transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
             <img
               src="/new-year-2027-offer.jpg"
               alt="AS Refrigeration New Year 2027 Special Offers Poster"
-              className="w-full h-auto max-h-[82vh] object-contain block"
+              className="w-full h-auto max-h-[72vh] object-contain block bg-[#0F172A]"
             />
             <div className="p-3 sm:p-4 bg-[#111318] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="text-xs text-slate-200 font-semibold">
-                New Year 2027 Special Offers · Valid 1st Jan – 5th Jan 2027 (Kadapa &amp; Bangalore)
+                Valid 1st Jan – 5th Jan 2027 (Kadapa &amp; Bangalore)
               </div>
               <button
                 type="button"

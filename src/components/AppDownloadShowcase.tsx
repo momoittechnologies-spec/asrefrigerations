@@ -162,7 +162,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 hover:border-white/35 text-xs font-semibold text-slate-200 transition"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Direct APK (16 MB)</span>
+                <span>Direct APK (15.7 MB)</span>
               </a>
             </div>
           </div>
