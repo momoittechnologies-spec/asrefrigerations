@@ -4,6 +4,7 @@ import { CityId } from './data/citiesData';
 import { ServiceItem, getServicesForCity, matchServiceForIssue } from './data/servicesData';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { NewYearOfferBanner } from './components/NewYearOfferBanner';
 import { ServiceHub } from './components/ServiceHub';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { GoogleReviews } from './components/GoogleReviews';
@@ -217,6 +218,23 @@ export function App() {
             setGlobalSearchQuery('');
             const el = document.getElementById('services');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
+
+        <NewYearOfferBanner
+          selectedCity={selectedCity}
+          onClaimOffer={() => {
+            setPreSelectedService(null);
+            setPreSelectedPrice(undefined);
+            setPreFilledContact({
+              notes: 'New Year 2027 Special Offer (Valid 1st Jan - 5th Jan 2027)'
+            });
+            setPreFilledSchedule({
+              preset: 'custom',
+              date: '2027-01-01',
+              timeSlot: 'Morning (9:00 AM - 12:00 PM)'
+            });
+            setBookingModalOpen(true);
           }}
         />
 
