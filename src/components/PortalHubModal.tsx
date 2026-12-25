@@ -406,11 +406,24 @@ export const PortalHubModal: React.FC<PortalHubModalProps> = ({
     ? bookingsList.filter(b => b.customerMobile === customerSession.mobile)
     : [];
 
-  const partnerBookings = bookingsList.filter(b =>
-    activePartnerTechId === 'tech-bangalore-syed-02'
-      ? (b.assignedTechnicianId === 'tech-bangalore-syed-02' || b.assignedTechnicianId === 'tech-bangalore-syed-00')
-      : b.assignedTechnicianId === activePartnerTechId
-  );
+  const partnerBookings = bookingsList.filter(b => {
+    const techPhone = (b.assignedTechnicianPhone || '').replace(/\D/g, '').slice(-10);
+    if (activePartnerTechId === 'tech-bangalore-syed-02') {
+      return (
+        b.assignedTechnicianId === 'tech-bangalore-syed-02' ||
+        b.assignedTechnicianId === 'tech-bangalore-syed-00' ||
+        techPhone === '8073232064'
+      );
+    }
+    if (activePartnerTechId === 'tech-sameer-01') {
+      return (
+        b.assignedTechnicianId === 'tech-sameer-01' ||
+        b.isAssignedToSameer === true ||
+        techPhone === '7815851330'
+      );
+    }
+    return b.assignedTechnicianId === activePartnerTechId;
+  });
 
   // Status mapping helpers
   const statusMeta: Record<BookingStatus, { label: string; color: string; step: number }> = {

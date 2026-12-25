@@ -1514,10 +1514,10 @@
       startPartnerApplicationsSubscription();
     }
 
-    // 9. Firestore Subscription
+    // 9. Firestore Subscription (ordered newest-first so latest bookings are never clipped at limit 100)
     function startFirestoreSubscription() {
       if (db) {
-        db.collection('bookings').limit(100).onSnapshot((snapshot) => {
+        db.collection('bookings').orderBy('timestamp', 'desc').limit(100).onSnapshot((snapshot) => {
           const list = [];
           let hasNewLeadForMe = false;
 
