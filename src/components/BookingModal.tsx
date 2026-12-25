@@ -12,8 +12,7 @@ import {
   Wrench, 
   Zap, 
   Navigation,
-  Tag,
-  X
+  Tag
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { SERVICES_DATA, ServiceItem, getServicesForCity } from '../data/servicesData';
@@ -104,17 +103,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   }, [selectedCity]);
 
   useEffect(() => {
-    if (!isOpen) return;
-    if (preFilledContact) {
+    if (isOpen && preFilledContact) {
       if (preFilledContact.name) setCustomerName(preFilledContact.name);
       if (preFilledContact.phone) setCustomerPhone(preFilledContact.phone);
       if (preFilledContact.area) {
         gpsLocalityLockedRef.current = true;
         setArea(preFilledContact.area);
       }
-      setNotes(preFilledContact.notes || '');
-    } else {
-      setNotes('');
+      if (preFilledContact.notes) setNotes(preFilledContact.notes);
     }
   }, [isOpen, preFilledContact]);
 
@@ -781,26 +777,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   </button>
                 )}
               </div>
-
-              {/* Applied Offer / Booking Notes */}
-              {notes && (
-                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-2 text-left">
-                  <div className="space-y-0.5">
-                    <div className="text-[11px] font-black uppercase tracking-wider text-amber-800">
-                      Applied Offer / Booking Note
-                    </div>
-                    <p className="text-xs font-semibold text-amber-950">{notes}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setNotes('')}
-                    aria-label="Clear booking note"
-                    className="p-1 text-amber-700 hover:text-amber-950 cursor-pointer shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
 
               {/* Promo / Offer Code (INSTA100) */}
               {!isFluctuatingPrice && (
