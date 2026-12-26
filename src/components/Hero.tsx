@@ -416,7 +416,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <img
                     src="/sameer.jpg"
                     alt="Shaik Sameer Lead Technician"
-                    className="absolute inset-0 w-full h-full object-cover object-top hover:scale-105 transition duration-500"
+                    className="absolute inset-0 w-full h-full object-cover object-center hover:scale-105 transition duration-500"
                   />
                   <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-slate-950/80 to-transparent text-left">
                     <span className="text-[10px] font-bold text-white">

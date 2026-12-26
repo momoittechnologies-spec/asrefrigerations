@@ -178,9 +178,9 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Center: Inline Service Search (Urban Company style) */}
           {onSearchChange && (
-            <div className="hidden lg:block relative flex-1 max-w-sm mx-2" ref={searchRef}>
+            <div className="hidden lg:block relative flex-1 min-w-[175px] max-w-[260px] mx-2" ref={searchRef}>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#2563EB] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -194,9 +194,9 @@ export const Header: React.FC<HeaderProps> = ({
                       scrollToServices();
                     }
                   }}
-                  placeholder={`Search in ${cityConfig.name} (AC wash, gas, fridge)...`}
+                  placeholder={`Search ${cityConfig.name} services...`}
                   aria-label="Global service search"
-                  className="w-full pl-9 pr-8 py-2 bg-[#F5F5F7] hover:bg-[#EFEFF3] focus:bg-white border border-transparent focus:border-[#0F172A]/25 rounded-xl text-xs font-medium text-[#0F172A] placeholder-[#64748B] focus:outline-none transition"
+                  className="w-full pl-9 pr-8 py-2 bg-white/85 hover:bg-white focus:bg-white border border-sky-200/80 focus:border-sky-400 shadow-2xs rounded-xl text-xs font-medium text-[#0F172A] placeholder-[#64748B] focus:outline-none transition"
                 />
                 {searchQuery && (
                   <button
@@ -243,12 +243,12 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Right: Nav + Track Order + Helpline + Primary CTA */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <nav className="hidden xl:flex items-center gap-5 mr-2" aria-label="Primary navigation">
+            <nav className="hidden xl:flex items-center gap-3.5 mr-1" aria-label="Primary navigation">
               {navLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="text-[13px] font-semibold text-[#525866] hover:text-[#0F172A] transition-colors whitespace-nowrap"
+                  className="text-[13px] font-semibold text-[#475569] hover:text-[#2563EB] transition-colors whitespace-nowrap"
                 >
                   {item.label}
                 </a>
@@ -257,7 +257,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <a
               href={`tel:+${cityConfig.phoneRaw}`}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#0F172A] hover:bg-[#F5F5F7] transition font-mono-num whitespace-nowrap"
+              className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-[#0F172A] hover:bg-sky-50/70 transition font-mono-num whitespace-nowrap"
               title={`Call ${cityConfig.name} dispatch desk`}
             >
               <Phone className="w-3.5 h-3.5 text-[#C81E1E]" />
