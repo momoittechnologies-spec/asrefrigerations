@@ -418,9 +418,34 @@ export const INSTAGRAM_PROFILE = {
 
 export const GMB_PROFILE = {
   url: 'https://www.reviewsmart.online/r/as-refrigeration',
-  reviewCount: 942,
+  reviewCount: 941,
   rating: 4.9
 };
+
+export const GMB_PROFILES = {
+  kadapa: {
+    city: 'kadapa' as const,
+    label: 'Kadapa HQ',
+    subtitle: 'Mariapuram · Andhra Pradesh',
+    listingName: 'As refrigeration',
+    url: 'https://www.google.com/maps/place/As+refrigeration/@14.4796509,78.8049687,17z/data=!3m1!4b1!4m6!3m5!1s0x3bb3737e01dd7eb9:0xfc35cd9219a98439!8m2!3d14.4796509!4d78.8049687!16s%2Fg%2F11vjfk_lwq',
+    reviewUrl: 'https://www.reviewsmart.online/r/as-refrigeration',
+    reviewCount: 941,
+    rating: 4.9
+  },
+  bangalore: {
+    city: 'bangalore' as const,
+    label: 'Bangalore Branch',
+    subtitle: 'Kammanahalli · North-East Bengaluru',
+    listingName: 'AS Refrigeration - Top #1 AC Repair & Services in Bangalore',
+    url: 'https://www.google.com/maps/place/AS+Refrigeration+-+Top+%231+AC+Repair+%26+Services+in+Bangalore/@13.027656,77.6540841,15z/data=!3m1!4b1!4m6!3m5!1s0x2e988a08c79cebd9:0xf024a4dbb558cf10!8m2!3d13.027656!4d77.6540841!16s%2Fg%2F11zzp40k8j',
+    reviewUrl: 'https://www.google.com/maps/place/AS+Refrigeration+-+Top+%231+AC+Repair+%26+Services+in+Bangalore/@13.027656,77.6540841,15z/data=!3m1!4b1!4m6!3m5!1s0x2e988a08c79cebd9:0xf024a4dbb558cf10!8m2!3d13.027656!4d77.6540841!16s%2Fg%2F11zzp40k8j',
+    reviewCount: 15,
+    rating: 5.0
+  }
+};
+
+export const TOTAL_GOOGLE_REVIEWS = GMB_PROFILES.kadapa.reviewCount + GMB_PROFILES.bangalore.reviewCount;
 
 export const GOOGLE_REVIEWS: ReviewItem[] = [
   {

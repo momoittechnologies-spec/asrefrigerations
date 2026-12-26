@@ -351,7 +351,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <div className="text-base sm:text-lg font-extrabold text-[#0F172A] font-mono-num leading-none">
                     4.9★
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-1">942+ Reviews</div>
+                  <div className="text-[11px] text-[#64748B] mt-1">956 Reviews</div>
                 </div>
               </div>
 
