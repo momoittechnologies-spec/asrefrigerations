@@ -245,8 +245,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
 
   return (
     <>
-      {/* Responsive OEM Brand Logo Card Marquee */}
-      <div className="bg-white border-b border-[#E5E7EB] py-4 sm:py-5 overflow-hidden">
+      {/* Responsive Glossy OEM Brand Logo Card Marquee */}
+      <div className="bg-gradient-to-r from-sky-50/80 via-white to-rose-50/70 border-b border-sky-100/80 py-4 sm:py-5 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
           <div className="flex items-center justify-between sm:block shrink-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
@@ -264,7 +264,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                 <div
                   key={`${brand.id}-${idx}`}
                   title={brand.name}
-                  className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] hover:bg-white hover:border-[#CBD5E1] transition flex items-center justify-center shrink-0 min-w-[104px] sm:min-w-[126px]"
+                  className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-white/90 backdrop-blur-md border border-white shadow-[0_6px_16px_-8px_rgba(37,99,235,0.2)] hover:border-sky-300/80 hover:-translate-y-0.5 transition flex items-center justify-center shrink-0 min-w-[104px] sm:min-w-[126px]"
                 >
                   {brand.render()}
                 </div>
@@ -274,10 +274,10 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
         </div>
       </div>
 
-      {/* Urban Company Split Marketplace & Tools */}
+      {/* Glossy Colorful Split Marketplace & Tools */}
       <section
         id="services"
-        className="py-12 sm:py-16 bg-[#F5F5F7] border-b border-[#E5E7EB] scroll-mt-16"
+        className="mesh-section-cool relative overflow-hidden py-12 sm:py-16 border-b border-sky-100/80 scroll-mt-16"
       >
         <div id="calculator" className="scroll-mt-20" />
         <div id="diagnostics" className="scroll-mt-20" />
@@ -298,15 +298,15 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
               </p>
             </div>
 
-            {/* Clean Segmented Workbench Switcher */}
-            <div className="inline-flex p-1 rounded-xl bg-white border border-[#E5E7EB] self-start lg:self-auto shadow-2xs">
+            {/* Glossy Segmented Workbench Switcher */}
+            <div className="inline-flex p-1.5 rounded-2xl bg-white/80 backdrop-blur-xl border border-white shadow-[0_10px_24px_-12px_rgba(37,99,235,0.22)] self-start lg:self-auto">
               <button
                 type="button"
                 onClick={() => setHubMode('rates')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   hubMode === 'rates'
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-[#525866] hover:text-[#0F172A]'
+                    ? 'gloss-btn-cool text-white'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -316,10 +316,10 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
               <button
                 type="button"
                 onClick={() => setHubMode('diagnostics')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   hubMode === 'diagnostics'
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-[#525866] hover:text-[#0F172A]'
+                    ? 'gloss-btn-cool text-white'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 <Stethoscope className="w-3.5 h-3.5" />
@@ -329,10 +329,10 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
               <button
                 type="button"
                 onClick={() => setHubMode('estimator')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   hubMode === 'estimator'
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-[#525866] hover:text-[#0F172A]'
+                    ? 'gloss-btn-cool text-white'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 <Calculator className="w-3.5 h-3.5" />
@@ -359,7 +359,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                       onClick={() => onSelectCategory(cat.id)}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer border craft-pill-press ${
                         active
-                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          ? 'gloss-btn-cool text-white border-transparent'
                           : 'bg-white text-[#525866] border-[#E5E7EB]'
                       }`}
                     >
@@ -397,7 +397,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                           onClick={() => onSelectCategory(cat.id)}
                           className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                             active
-                              ? 'bg-[#0F172A] text-white'
+                              ? 'gloss-btn-cool text-white shadow-sm'
                               : 'text-[#334155] hover:bg-[#F5F5F7] hover:text-[#0F172A]'
                           }`}
                         >
@@ -516,7 +516,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onBookService(svc)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold transition cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg gloss-btn-cool text-white text-xs font-bold cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Add</span>
@@ -543,7 +543,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                           setEffectiveSearch('');
                           onSelectCategory('all');
                         }}
-                        className="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-[#1E293B] transition cursor-pointer"
+                        className="px-4 py-2 rounded-xl gloss-btn-cool text-white text-xs font-semibold cursor-pointer"
                       >
                         Show All Services
                       </button>
@@ -606,8 +606,8 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                               onClick={() => onBookService(svc)}
                               className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer craft-pill-press inline-flex items-center gap-1.5 ${
                                 svc.popular
-                                  ? 'bg-[#C81E1E] hover:bg-[#A91717] text-white'
-                                  : 'bg-[#F5F5F7] hover:bg-[#0F172A] text-[#0F172A] hover:text-white border border-[#E5E7EB]'
+                                  ? 'gloss-btn-primary text-white'
+                                  : 'bg-sky-50/90 hover:bg-gradient-to-r hover:from-[#0EA5E9] hover:to-[#2563EB] text-[#0F172A] hover:text-white border border-sky-200/80'
                               }`}
                             >
                               <span>Book</span>
@@ -677,7 +677,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                     }}
                     className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border ${
                       diagCat === tab.id
-                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        ? 'gloss-btn-cool text-white border-transparent'
                         : 'bg-[#F5F5F7] text-[#525866] border-[#E5E7EB] hover:text-[#0F172A]'
                     }`}
                   >
@@ -756,7 +756,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                           cityServices[0];
                         onBookDiagnosticIssue(svc, activeSymptom.symptom);
                       }}
-                      className="px-5 py-2.5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-5 py-2.5 rounded-xl gloss-btn-primary text-white text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <span>Book Recommended Fix</span>
                       <ArrowRight className="w-4 h-4" />
@@ -891,7 +891,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
               </div>
 
               {/* Live Summary Pane */}
-              <div className="lg:col-span-5 bg-[#0F172A] text-white p-6 sm:p-8 flex flex-col justify-between">
+              <div className="lg:col-span-5 gloss-aurora-dark text-white p-6 sm:p-8 flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
                     Estimated Invoice Summary
@@ -939,7 +939,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
                   <button
                     type="button"
                     onClick={() => onBookEstimatedService(selectedEstService, estQty, estTotal)}
-                    className="w-full py-3.5 px-5 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-sm font-bold transition cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3.5 px-5 rounded-xl gloss-btn-primary text-white text-sm font-bold cursor-pointer flex items-center justify-center gap-2"
                   >
                     <span>Book This Estimate</span>
                     <ArrowRight className="w-4 h-4" />

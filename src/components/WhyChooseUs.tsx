@@ -51,7 +51,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
   return (
     <section
       id="why-us"
-      className="py-14 sm:py-20 bg-white border-b border-[#E5E7EB] scroll-mt-16"
+      className="mesh-section-warm relative overflow-hidden py-14 sm:py-20 border-b border-orange-100/70 scroll-mt-16"
     >
       <div id="location" className="scroll-mt-20" />
       <div id="amc" className="scroll-mt-20" />
@@ -90,12 +90,12 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Clean Real Photography Pair */}
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-            <figure className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden">
-              <div className="aspect-[4/3] overflow-hidden bg-[#E6E3DC]">
+            <figure className="gloss-card rounded-2xl overflow-hidden craft-surface-hover">
+              <div className="aspect-[4/3] overflow-hidden bg-sky-100">
                 <img
                   src="/shop-front.jpg"
                   alt={`${cityConfig.workshopName} - AS Refrigerations`}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover hover:scale-105 transition duration-500"
                   loading="lazy"
                 />
               </div>
@@ -112,12 +112,12 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
               </figcaption>
             </figure>
 
-            <figure className="bg-white border border-[#E6E3DC] rounded-2xl overflow-hidden">
-              <div className="aspect-[4/3] overflow-hidden bg-[#E6E3DC]">
+            <figure className="gloss-card rounded-2xl overflow-hidden craft-surface-hover">
+              <div className="aspect-[4/3] overflow-hidden bg-rose-100">
                 <img
                   src="/sameer.jpg"
                   alt="Founder and Master HVAC Technician Shaik Sameer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover hover:scale-105 transition duration-500"
                   loading="lazy"
                 />
               </div>

@@ -166,7 +166,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-white text-[#0F172A] font-sans">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#F4F8FF] text-[#0F172A] font-sans">
       {isOffline && (
         <div className="sticky top-0 z-[100] w-full bg-[#C81E1E] text-white text-xs sm:text-sm font-semibold py-2.5 px-4 text-center">
           No internet connection detected. Check connectivity to ensure real-time booking dispatch.

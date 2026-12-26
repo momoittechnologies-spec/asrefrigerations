@@ -21,9 +21,11 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
   return (
     <section
       id="reviews"
-      className="py-14 sm:py-20 bg-[#F5F5F7] border-b border-[#E5E7EB] scroll-mt-16"
+      className="mesh-section-reviews relative overflow-hidden py-14 sm:py-20 border-b border-sky-100/80 scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="pointer-events-none absolute -top-20 right-10 w-64 h-64 rounded-full bg-amber-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-10 w-64 h-64 rounded-full bg-emerald-300/18 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header Row */}
         <div className="mb-8 text-left">
           <div className="max-w-2xl mb-6">
@@ -40,42 +42,47 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
             </p>
           </div>
 
-          {/* Side-by-Side Live Google Business Profile Review Cards */}
+          {/* Side-by-Side Glossy Live Google Business Profile Review Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[GMB_PROFILES.kadapa, GMB_PROFILES.bangalore].map((hub) => {
               const isSelected = selectedCity === hub.city;
+              const isKadapa = hub.city === 'kadapa';
               return (
                 <div
                   key={hub.city}
-                  className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 bg-white p-5 rounded-2xl border transition ${
-                    isSelected
-                      ? 'border-[#111318]/25 shadow-sm ring-1 ring-[#111318]/5'
-                      : 'border-[#E5E7EB]'
-                  }`}
+                  className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-5 rounded-2xl border backdrop-blur-xl transition craft-surface-hover ${
+                    isKadapa
+                      ? 'bg-gradient-to-br from-white/95 via-amber-50/75 to-orange-50/60 border-amber-200/90 shadow-[inset_0_1px_0_#fff,0_14px_30px_-14px_rgba(245,158,11,0.3)]'
+                      : 'bg-gradient-to-br from-white/95 via-sky-50/75 to-emerald-50/60 border-sky-200/90 shadow-[inset_0_1px_0_#fff,0_14px_30px_-14px_rgba(14,165,233,0.3)]'
+                  } ${isSelected ? 'ring-2 ring-emerald-400/50' : ''}`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
+                      <span
+                        className={`text-xs font-extrabold uppercase tracking-wider ${
+                          isKadapa ? 'text-amber-700' : 'text-sky-700'
+                        }`}
+                      >
                         {hub.label}
                       </span>
                       {isSelected && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">
+                        <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-[10px] font-bold text-white shadow-sm">
                           Selected Hub
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-[#64748B] mb-2 truncate">{hub.subtitle}</div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-3xl font-extrabold text-[#111318] font-mono-num leading-none">
+                    <div className="text-[11px] text-[#475569] mb-2 truncate">{hub.subtitle}</div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-3xl font-extrabold text-[#0F172A] font-mono-num leading-none">
                         {hub.rating.toFixed(1)}
                       </span>
                       <div>
-                        <div className="flex text-amber-500">
+                        <div className="flex text-amber-500 drop-shadow-2xs">
                           {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
+                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-500" />
                           ))}
                         </div>
-                        <div className="text-xs font-semibold text-[#525866] mt-0.5 font-mono-num">
+                        <div className="text-xs font-bold text-[#334155] mt-0.5 font-mono-num">
                           {hub.reviewCount} Google Reviews
                         </div>
                       </div>
@@ -86,7 +93,11 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
                     href={hub.reviewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#111318]/40 hover:bg-white text-xs font-semibold text-[#111318] transition shrink-0"
+                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white transition shrink-0 ${
+                      isKadapa
+                        ? 'gloss-btn-primary'
+                        : 'gloss-btn-cool'
+                    }`}
                   >
                     <span>Google Profile</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -111,10 +122,10 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
               key={cat.id}
               type="button"
               onClick={() => setActiveFilter(cat.id)}
-              className={`px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer border ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer border ${
                 activeFilter === cat.id
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-white text-[#525866] border-[#E5E7EB] hover:text-[#0F172A]'
+                  ? 'gloss-btn-cool text-white border-transparent'
+                  : 'bg-white/85 backdrop-blur-md text-[#475569] border-white shadow-sm hover:border-sky-300 hover:text-[#0F172A]'
               }`}
             >
               {cat.label}
@@ -127,7 +138,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
           {filteredReviews.map((rev) => (
             <article
               key={rev.id}
-              className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col justify-between text-left craft-surface-hover"
+              className="gloss-card rounded-2xl p-6 flex flex-col justify-between text-left craft-surface-hover"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -147,7 +158,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
 
               <div className="pt-4 mt-4 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-8 h-8 rounded-full bg-[#F5F5F7] border border-[#E5E7EB] flex items-center justify-center text-xs font-bold text-[#0F172A] shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 via-indigo-500 to-rose-500 flex items-center justify-center text-xs font-extrabold text-white shrink-0 shadow-[0_6px_14px_-4px_rgba(79,70,229,0.45)]">
                     {rev.name.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">

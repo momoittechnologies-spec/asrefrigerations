@@ -51,16 +51,18 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
   return (
     <section
       id="mobile-app"
-      className="py-16 sm:py-24 bg-[#111318] text-white scroll-mt-16"
+      className="gloss-aurora-dark relative overflow-hidden py-16 sm:py-24 text-white scroll-mt-16"
     >
+      <div className="pointer-events-none absolute -top-20 left-1/4 w-80 h-80 rounded-full bg-sky-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-10 w-80 h-80 rounded-full bg-rose-500/20 blur-3xl" />
       <div id="reels" className="scroll-mt-20" />
       <div id="partners" className="scroll-mt-20" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
         {/* Clean Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-left">
           <div className="max-w-2xl">
-            <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-gradient-cool inline-block">
               Native Android Platform · Google Play &amp; Direct APK
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white mt-1.5">
@@ -86,13 +88,13 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
             </a>
 
             {onApplyCoupon && (
-              <button
-                type="button"
-                onClick={onApplyCoupon}
-                className="px-4 py-2.5 rounded-xl bg-white text-[#111318] hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
-              >
-                Use Code INSTA100 (₹100 Off)
-              </button>
+                <button
+                  type="button"
+                  onClick={onApplyCoupon}
+                  className="gloss-btn-primary px-4 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
+                >
+                  Use Code INSTA100 (₹100 Off)
+                </button>
             )}
           </div>
         </div>
@@ -100,7 +102,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
         {/* 2-Column App Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Customer App */}
-          <div className="rounded-2xl bg-[#181B22] border border-white/12 p-6 sm:p-8 flex flex-col justify-between text-left">
+          <div className="gloss-dark-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between text-left transition">
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -168,7 +170,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
           </div>
 
           {/* Partner App */}
-          <div className="rounded-2xl bg-[#181B22] border border-white/12 p-6 sm:p-8 flex flex-col justify-between text-left">
+          <div className="gloss-dark-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between text-left transition">
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
                 <div className="flex items-center gap-3.5 min-w-0">

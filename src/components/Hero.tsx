@@ -265,14 +265,17 @@ export const Hero: React.FC<HeroProps> = ({
   ];
 
   return (
-    <section className="bg-white border-b border-[#E5E7EB] pt-7 pb-12 sm:pt-12 sm:pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="mesh-hero-bg relative overflow-hidden border-b border-sky-100/80 pt-7 pb-12 sm:pt-12 sm:pb-16">
+      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute top-10 -right-24 w-80 h-80 rounded-full bg-rose-400/18 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-emerald-400/16 blur-3xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* LEFT: Signature Urban Company Category Picker + Proof Strip */}
+          {/* LEFT: Signature Colorful Glossy Category Picker + Proof Strip */}
           <div className="lg:col-span-6 space-y-6 text-left">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E5E7EB] text-xs font-semibold text-[#525866]">
-                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-emerald-200/80 shadow-[0_6px_20px_-8px_rgba(16,185,129,0.35)] text-xs font-semibold text-[#065F46]">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>
                   {selectedCity === 'kadapa'
                     ? 'Kadapa District HQ · 60-Min Doorstep Arrival'
@@ -281,9 +284,12 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
 
               <h1 className="text-[2rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.08] text-[#0F172A]">
-                {selectedCity === 'kadapa'
-                  ? 'Home appliance care, at your doorstep in Kadapa'
-                  : 'Home appliance care, at your doorstep in Bangalore'}
+                Home appliance care,{' '}
+                <span className="text-gradient-brand">
+                  {selectedCity === 'kadapa'
+                    ? 'at your doorstep in Kadapa'
+                    : 'at your doorstep in Bangalore'}
+                </span>
               </h1>
 
               <p className="text-sm sm:text-base text-[#525866] leading-relaxed max-w-lg">
@@ -341,41 +347,41 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
             </div>
 
-            {/* Clean Urban Marketplace Trust Numbers */}
-            <div className="grid grid-cols-3 gap-4 pt-1 max-w-lg">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] flex items-center justify-center shrink-0">
-                  <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+            {/* Clean Glossy Marketplace Trust Numbers */}
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-1 max-w-lg">
+              <div className="flex items-center gap-2.5 gloss-card rounded-2xl p-2.5 sm:p-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-[0_6px_14px_-4px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0">
+                  <Star className="w-4 h-4 fill-white text-white" />
                 </div>
-                <div>
-                  <div className="text-base sm:text-lg font-extrabold text-[#0F172A] font-mono-num leading-none">
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
                     4.9★
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-1">956 Reviews</div>
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">956 Reviews</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-[#C81E1E]" />
+              <div className="flex items-center gap-2.5 gloss-card rounded-2xl p-2.5 sm:p-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 shadow-[0_6px_14px_-4px_rgba(225,29,72,0.5)] flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4 text-white" />
                 </div>
-                <div>
-                  <div className="text-base sm:text-lg font-extrabold text-[#0F172A] font-mono-num leading-none">
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
                     60 Min
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-1">Rapid Arrival</div>
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Rapid Arrival</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2.5 gloss-card rounded-2xl p-2.5 sm:p-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-[0_6px_14px_-4px_rgba(16,185,129,0.5)] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-white" />
                 </div>
-                <div>
-                  <div className="text-base sm:text-lg font-extrabold text-[#0F172A] font-mono-num leading-none">
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
                     50K+
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-1">Visits Done</div>
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Visits Done</div>
                 </div>
               </div>
             </div>
@@ -385,34 +391,34 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="lg:col-span-6 space-y-4">
             {/* Urban Company Style Photographic Collage */}
             <div className="grid grid-cols-12 grid-rows-1 gap-3 h-[210px] sm:h-[248px] overflow-hidden">
-              <div className="col-span-7 relative h-full min-h-0 rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
+              <div className="col-span-7 relative h-full min-h-0 rounded-2xl overflow-hidden bg-white border-2 border-white shadow-[0_14px_30px_-10px_rgba(37,99,235,0.28)]">
                 <img
                   src="/ac-jet-wash-illustration.jpg"
                   alt="120-Bar High Pressure AC Jet Wash Service"
-                  className="absolute inset-0 w-full h-full object-cover"
+                  className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition duration-500"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-left">
-                  <span className="px-2 py-0.5 rounded-md bg-white/90 text-[#0F172A] text-[10px] font-bold">
+                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-transparent text-left">
+                  <span className="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#0F172A] text-[10px] font-bold shadow-sm">
                     120-Bar Jet Pump Cleaning
                   </span>
                 </div>
               </div>
 
               <div className="col-span-5 grid grid-rows-2 gap-3 h-full min-h-0">
-                <div className="relative h-full min-h-0 rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
+                <div className="relative h-full min-h-0 rounded-2xl overflow-hidden bg-white border-2 border-white shadow-[0_12px_24px_-10px_rgba(16,185,129,0.25)]">
                   <img
                     src="/appliance-repair-illustration.jpg"
                     alt="Refrigerator & Washing Machine Doorstep Repair"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition duration-500"
                   />
                 </div>
-                <div className="relative h-full min-h-0 rounded-2xl overflow-hidden bg-[#F5F5F7] border border-[#E5E7EB]">
+                <div className="relative h-full min-h-0 rounded-2xl overflow-hidden bg-white border-2 border-white shadow-[0_12px_24px_-10px_rgba(225,29,72,0.25)]">
                   <img
                     src="/sameer.jpg"
                     alt="Shaik Sameer Lead Technician"
-                    className="absolute inset-0 w-full h-full object-cover object-top"
+                    className="absolute inset-0 w-full h-full object-cover object-top hover:scale-105 transition duration-500"
                   />
-                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-black/75 to-transparent text-left">
+                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-slate-950/80 to-transparent text-left">
                     <span className="text-[10px] font-bold text-white">
                       Shaik Sameer · 10+ Yrs
                     </span>
@@ -421,18 +427,18 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
             </div>
 
-            {/* Express Doorstep Booking Workbench */}
-            <div className="rounded-2xl bg-[#F5F5F7] border border-[#E5E7EB] p-4 sm:p-5 text-left">
-              <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+            {/* Glossy Frosted Express Doorstep Booking Workbench */}
+            <div className="gloss-card rounded-2xl p-4 sm:p-5 text-left">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-sky-100/80">
                 <div>
                   <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] tracking-tight">
                     Express 60-Min Slot Booking
                   </h2>
-                  <p className="text-xs text-[#525866]">
+                  <p className="text-xs text-[#475569]">
                     ₹{cityConfig.diagnosticFee} inspection fee 100% waived upon repair approval.
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-[11px] font-bold text-[#0F172A] shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 text-[11px] font-bold text-white shrink-0 shadow-[0_6px_14px_-4px_rgba(37,99,235,0.45)]">
                   {cityConfig.name}
                 </span>
               </div>
@@ -451,8 +457,8 @@ export const Hero: React.FC<HeroProps> = ({
                         onClick={() => handleApplianceSwitch(item)}
                         className={`py-1.5 px-1 rounded-lg text-xs font-semibold transition cursor-pointer truncate ${
                           active
-                            ? 'bg-[#0F172A] text-white shadow-2xs'
-                            : 'text-[#525866] hover:text-[#0F172A]'
+                            ? 'bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white shadow-[0_4px_12px_-4px_rgba(37,99,235,0.5)]'
+                            : 'text-[#475569] hover:text-[#0F172A]'
                         }`}
                       >
                         {shortLabel}
@@ -578,8 +584,8 @@ export const Hero: React.FC<HeroProps> = ({
                           }}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 cursor-pointer border ${
                             active
-                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                              : 'bg-white text-[#525866] border-[#E5E7EB] hover:text-[#0F172A]'
+                              ? 'bg-gradient-to-r from-[#E11D48] to-[#F97316] text-white border-transparent shadow-[0_6px_14px_-4px_rgba(225,29,72,0.45)]'
+                              : 'bg-white/90 text-[#475569] border-slate-200 hover:border-sky-300 hover:text-[#0F172A]'
                           }`}
                         >
                           {opt.label}
@@ -657,7 +663,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <div className="sm:col-span-5">
                     <button
                       type="submit"
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#C81E1E] hover:bg-[#A91717] text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5 craft-pill-press"
+                      className="gloss-btn-primary w-full py-2.5 px-4 rounded-xl text-white text-xs sm:text-sm font-bold cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <span>
                         {schedulePreset === 'express'

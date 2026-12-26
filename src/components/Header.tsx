@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] text-[#0F172A] transition-colors">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-2xl border-b border-white/80 shadow-[0_6px_28px_-12px_rgba(37,99,235,0.16)] text-[#0F172A] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-[74px] gap-3">
           {/* Left: Brand Logo + City Pill */}
@@ -122,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setCityDropdownOpen((v) => !v);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-[#E5E7EB] hover:border-[#0F172A]/30 text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press max-w-[175px] sm:max-w-[220px]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-50/90 to-indigo-50/90 border border-sky-200/80 hover:border-sky-400/70 shadow-2xs text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press max-w-[175px] sm:max-w-[220px]"
                 title={
                   activeLocation?.locality
                     ? `Active location: ${activeLocation.locality}, ${cityConfig.name}`
@@ -267,17 +267,17 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenPortals}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F5F5F7] text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-200/80 bg-white/85 backdrop-blur-md hover:border-sky-400 hover:bg-sky-50/70 text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press"
               title="Track active booking or open technician portal"
             >
-              <ClipboardList className="w-3.5 h-3.5 text-[#525866]" />
+              <ClipboardList className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>Track Order</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenBooking}
-              className="hidden sm:inline-flex px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-[13px] font-semibold transition cursor-pointer craft-pill-press whitespace-nowrap"
+              className="hidden sm:inline-flex px-4 py-2 rounded-xl gloss-btn-primary text-white text-xs sm:text-[13px] font-bold cursor-pointer whitespace-nowrap"
             >
               Book Service
             </button>

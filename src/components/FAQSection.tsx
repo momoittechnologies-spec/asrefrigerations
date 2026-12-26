@@ -92,7 +92,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ selectedCity = 'kadapa' 
   return (
     <section
       id="faq"
-      className="py-14 sm:py-20 bg-white border-b border-[#E5E7EB] scroll-mt-16"
+      className="py-14 sm:py-20 bg-gradient-to-b from-white via-[#F4F9FF] to-[#EEF7FF] border-b border-sky-100/80 scroll-mt-16"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start text-left">
