@@ -117,6 +117,16 @@ class BookingStoreService {
       payload.isPaid = booking.paymentStatus === 'PAID' || booking.status === 'completed';
 
       await setDoc(doc(db, 'bookings', booking.id), payload, { merge: true });
+
+      // Best-effort instant push relay (free Cloudflare Worker -> FCM HTTP v1; never blocks booking)
+      if ((payload.status || 'booking_received') === 'booking_received') {
+        void fetch('https://as-refrigerations-push-relay.momoit-technologies.workers.dev/dispatch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bookingId: booking.id })
+        }).catch(() => {});
+      }
+
       return true;
     } catch (e) {
       console.warn('Firestore booking sync error:', e);
