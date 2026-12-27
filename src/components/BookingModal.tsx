@@ -133,24 +133,40 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       isOpen &&
       !gpsLocalityLockedRef.current &&
       activeLocation &&
-      activeLocation.city === modalCity
+      activeLocation.source === 'gps' &&
+      typeof activeLocation.latitude === 'number' &&
+      typeof activeLocation.longitude === 'number'
     ) {
+      setModalCity(activeLocation.city);
       setArea(activeLocation.locality);
-      if (!streetAddress && activeLocation.streetAddress) {
+      if (activeLocation.streetAddress) {
         setStreetAddress(activeLocation.streetAddress);
       }
-      if (
-        !gpsCoords &&
+      setGpsCoords({ lat: activeLocation.latitude, lng: activeLocation.longitude });
+      setLocationErrorGuide(false);
+      setGpsStatusText(
+        `${activeLocation.displayLabel}, ${CITIES_DATA[activeLocation.city].name}`
+      );
+    }
+  }, [isOpen, activeLocation]);
+
+  const autoGpsTriedRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (!isOpen) {
+      autoGpsTriedRef.current = false;
+      return;
+    }
+    if (!autoGpsTriedRef.current && !gpsCoords && !locating) {
+      const hasLivePropGps =
+        activeLocation?.source === 'gps' &&
         typeof activeLocation.latitude === 'number' &&
-        typeof activeLocation.longitude === 'number'
-      ) {
-        setGpsCoords({ lat: activeLocation.latitude, lng: activeLocation.longitude });
-        setGpsStatusText(
-          `✓ Active Location: ${activeLocation.displayLabel}, ${CITIES_DATA[activeLocation.city].name}`
-        );
+        typeof activeLocation.longitude === 'number';
+      if (!hasLivePropGps) {
+        autoGpsTriedRef.current = true;
+        handleDetectLocation();
       }
     }
-  }, [isOpen, activeLocation, modalCity]);
+  }, [isOpen, gpsCoords, locating, activeLocation]);
 
   useEffect(() => {
     if (!gpsLocalityLockedRef.current) {
@@ -216,17 +232,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      alert('GPS is not supported by your browser.');
+      setLocationErrorGuide(true);
+      setGpsStatusText('Device GPS is not supported by this browser. Please open in Chrome/Safari with Location ON.');
       return;
     }
     setLocating(true);
+    setLocationErrorGuide(false);
     setGpsStatusText('Capturing high-accuracy device GPS...');
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         setGpsCoords({ lat, lng });
-        setGpsStatusText(`GPS Captured (${lat.toFixed(4)}, ${lng.toFixed(4)}). Detecting locality...`);
+        setGpsStatusText(`GPS locked (${lat.toFixed(4)}, ${lng.toFixed(4)}). Detecting exact area...`);
 
         const geo = await resolveReverseGeocodedLocation(lat, lng);
         gpsLocalityLockedRef.current = true;
@@ -235,9 +253,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           if (onSelectCity) onSelectCity(geo.city);
         }
         setArea(geo.locality);
-        if (geo.streetAddress) {
-          setStreetAddress(geo.streetAddress);
-        }
+        setStreetAddress(geo.streetAddress || `${geo.displayLabel}, ${CITIES_DATA[geo.city].name}`);
         if (onLocationResolved) {
           onLocationResolved({
             ...geo,
@@ -248,16 +264,18 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         }
 
         setLocating(false);
+        setLocationErrorGuide(false);
         setGpsStatusText(
-          `✓ GPS Locality: ${geo.displayLabel}, ${CITIES_DATA[geo.city].name} (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+          `${geo.displayLabel}, ${CITIES_DATA[geo.city].name}`
         );
       },
       () => {
         setLocating(false);
+        setGpsCoords(null);
         setLocationErrorGuide(true);
-        setGpsStatusText('Could not auto-detect location. Please enable device GPS or check instructions below.');
+        setGpsStatusText('Device location is OFF or permission denied. Turn ON GPS and tap Detect GPS.');
       },
-      { timeout: 10000, enableHighAccuracy: true }
+      { timeout: 12000, enableHighAccuracy: true, maximumAge: 0 }
     );
   };
 
@@ -270,6 +288,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!gpsCoords) {
+      setLocationErrorGuide(true);
+      setGpsStatusText('Live device GPS is required to book. Please turn ON Location and allow access.');
+      handleDetectLocation();
+      return;
+    }
     if (!customerPhone.trim()) {
       alert('Please enter your WhatsApp phone number.');
       return;
@@ -278,7 +302,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setIsSubmitting(true);
     const effectiveDate = isExpressMode ? 'Today' : (date || 'Today');
     const effectiveSlot = isExpressMode ? 'Immediate Urgent Visit (Within 60 Mins)' : slot;
-    const mapsLink = gpsCoords ? `https://maps.google.com/?q=${gpsCoords.lat},${gpsCoords.lng}` : undefined;
+    const mapsLink = `https://maps.google.com/?q=${gpsCoords.lat},${gpsCoords.lng}`;
+    const trimmedNote = notes.trim();
+    const resolvedAddress = streetAddress.trim() || `${area}, ${cityConfig.name}`;
+    const fullAddressPayload = trimmedNote
+      ? `${resolvedAddress} (${trimmedNote})`
+      : `${resolvedAddress}, ${cityConfig.name}`;
 
     // Save contact locally for 1-tap future auto-fills
     try {
@@ -312,12 +341,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         applianceType: selectedService.category.toUpperCase(),
         city: modalCity,
         locality: area || cityConfig.localities[0],
-        fullAddress: streetAddress ? `${streetAddress}, ${area}, ${cityConfig.name}` : `${area}, ${cityConfig.name}`,
-        latitude: gpsCoords?.lat,
-        longitude: gpsCoords?.lng,
+        fullAddress: fullAddressPayload,
+        latitude: gpsCoords.lat,
+        longitude: gpsCoords.lng,
         date: effectiveDate,
         timeSlot: effectiveSlot,
-        estimatedPrice: calculatedTotal
+        estimatedPrice: calculatedTotal,
+        notes: trimmedNote
       });
 
       const generatedId = savedBooking.id;
@@ -661,121 +691,122 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 </div>
               </div>
 
-              {/* 1-Tap Mobile GPS Auto-Fetch Card */}
-              <div 
-                onClick={!locating ? handleDetectLocation : undefined}
-                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
-                  gpsCoords 
-                    ? 'bg-emerald-50 border-emerald-300' 
-                    : 'bg-blue-50/90 hover:bg-blue-100/80 border-blue-200'
+              {/* Mandatory Live Device GPS Location Card (Zero Manual Address Required) */}
+              <div
+                className={`p-4 rounded-2xl border-2 transition-all space-y-2.5 ${
+                  gpsCoords
+                    ? 'bg-emerald-50 border-emerald-400'
+                    : locating
+                      ? 'bg-blue-50 border-blue-300'
+                      : 'bg-amber-50 border-amber-400'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                    gpsCoords ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'
-                  }`}>
-                    <Navigation className={`w-4 h-4 ${locating ? 'animate-spin' : ''}`} />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                        gpsCoords
+                          ? 'bg-emerald-600 text-white'
+                          : locating
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-amber-500 text-white'
+                      }`}
+                    >
+                      <Navigation className={`w-5 h-5 ${locating ? 'animate-spin' : ''}`} />
+                    </div>
+                    <div className="min-w-0">
+                      <h5
+                        className={`text-xs sm:text-sm font-black ${
+                          gpsCoords
+                            ? 'text-emerald-950'
+                            : locating
+                              ? 'text-blue-950'
+                              : 'text-amber-950'
+                        }`}
+                      >
+                        {gpsCoords
+                          ? '✓ Live GPS Location Verified'
+                          : locating
+                            ? 'Detecting Your Device GPS...'
+                            : 'Device Location (GPS) Required to Book'}
+                      </h5>
+                      <p
+                        className={`text-[11px] leading-snug mt-0.5 ${
+                          gpsCoords
+                            ? 'text-emerald-800 font-semibold'
+                            : locating
+                              ? 'text-blue-700'
+                              : 'text-amber-900 font-medium'
+                        }`}
+                      >
+                        {gpsCoords
+                          ? `${gpsStatusText || `${area}, ${cityConfig.name}`}${streetAddress && !streetAddress.includes(area) ? ` · ${streetAddress}` : ''}`
+                          : gpsStatusText || 'Please turn ON device Location / GPS and allow browser access.'}
+                      </p>
+                      {gpsCoords && (
+                        <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10px]">
+                          <span className="font-mono font-bold text-emerald-900 bg-white/80 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            {gpsCoords.lat.toFixed(5)}, {gpsCoords.lng.toFixed(5)}
+                          </span>
+                          <a
+                            href={`https://maps.google.com/?q=${gpsCoords.lat},${gpsCoords.lng}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-blue-700 hover:underline"
+                          >
+                            View Pin ↗
+                          </a>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <h5 className={`text-xs font-bold ${gpsCoords ? 'text-emerald-900' : 'text-blue-900'}`}>
-                      {gpsCoords ? '✓ Exact Doorstep Location Attached' : '📍 Auto-Fetch Exact Address via Mobile GPS'}
-                    </h5>
-                    <p className={`text-[11px] ${gpsCoords ? 'text-emerald-700' : 'text-blue-700'}`}>
-                      {gpsStatusText || "Tap to auto-detect house, street & closest locality for Sameer's 1-tap route"}
-                    </p>
-                  </div>
+
+                  <button
+                    type="button"
+                    disabled={locating}
+                    onClick={handleDetectLocation}
+                    className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase tracking-wide shrink-0 cursor-pointer transition disabled:opacity-60 ${
+                      gpsCoords
+                        ? 'bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                    }`}
+                  >
+                    {locating ? 'Locating…' : gpsCoords ? 'Refresh' : 'Enable GPS'}
+                  </button>
                 </div>
-                {!gpsCoords && !locating && (
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-600 text-white shrink-0">
-                    AUTO-FILL
-                  </span>
+
+                {!gpsCoords && !locating && locationErrorGuide && (
+                  <div className="pt-2.5 border-t border-amber-200/80 text-[11px] text-amber-900 space-y-1">
+                    <div className="font-black text-amber-950">How to turn ON location:</div>
+                    <ol className="list-decimal list-inside space-y-0.5 font-medium">
+                      <li>Turn ON <strong>Location / GPS</strong> in your phone Quick Settings.</li>
+                      <li>Tap <strong>Allow</strong> when your browser asks for location permission.</li>
+                      <li>Tap <strong>Enable GPS</strong> above — no manual address typing needed!</li>
+                    </ol>
+                  </div>
                 )}
               </div>
 
-              {/* Device Location Services Guidance (if detection fails or user taps help) */}
-              {locationErrorGuide && (
-                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-left text-xs text-amber-900 space-y-2 animate-fadeIn">
-                  <div className="font-black flex items-center justify-between text-amber-950">
-                    <span className="flex items-center gap-1.5">
-                      <Navigation className="w-4 h-4 text-amber-600" />
-                      <span>How to Enable Device Location / GPS:</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setLocationErrorGuide(false)}
-                      className="text-amber-700 hover:text-amber-950 text-xs font-bold px-1"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  <ol className="list-decimal list-inside space-y-1 text-[11px] text-amber-800 font-medium">
-                    <li>Swipe down from the top of your mobile screen to open <strong>Quick Settings</strong>.</li>
-                    <li>Ensure <strong>Location / GPS</strong> is toggled <strong>ON</strong>.</li>
-                    <li>If prompted by your mobile browser, tap <strong>Allow</strong> to share your precise doorstep coordinates.</li>
-                    <li>Tap the <strong>Auto-Fetch Exact Address via Mobile GPS</strong> card above again.</li>
-                  </ol>
-                </div>
-              )}
-
-              {/* Area / Locality Selector */}
+              {/* Optional Location Note / Landmark (Only Manual Field — Completely Optional) */}
               <div>
                 <label
-                  htmlFor="booking-modal-area"
+                  htmlFor="booking-modal-notes"
                   className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between"
                 >
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-red-600" />
-                    Locality / Area in {cityConfig.name}
+                    <MessageSquare className="w-3.5 h-3.5 text-slate-500" />
+                    Location Note / Landmark
                   </span>
-                  {gpsCoords && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      Auto-Detected
-                    </span>
-                  )}
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Optional</span>
                 </label>
-                <select
-                  id="booking-modal-area"
-                  value={area}
-                  onChange={(e) => {
-                    gpsLocalityLockedRef.current = true;
-                    setArea(e.target.value);
-                  }}
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-500 font-semibold bg-white"
-                >
-                  {!cityConfig.localities.includes(area) && (
-                    <option value={area}>📍 Detected: {area}</option>
-                  )}
-                  {cityConfig.localities.map((loc) => (
-                    <option key={loc} value={loc}>
-                      {loc}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Exact Doorstep / House / Landmark Details */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
-                  <Navigation className="w-3.5 h-3.5 text-slate-500" />
-                  House No. / Flat / Landmark / Street Address in {cityConfig.name} <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Flat 302, Sri Balaji Towers, Near Church / Main Road"
-                  value={streetAddress}
-                  onChange={(e) => setStreetAddress(e.target.value)}
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-500 bg-white"
+                <textarea
+                  id="booking-modal-notes"
+                  rows={2}
+                  placeholder="Optional: Flat/floor no., gate colour, or nearby landmark to help our technician reach you faster"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-blue-500 bg-white resize-none"
                 />
-                {!gpsCoords && !locationErrorGuide && (
-                  <button
-                    type="button"
-                    onClick={() => setLocationErrorGuide(true)}
-                    className="mt-1.5 text-[11px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>ℹ️ 1-Tap location detection not working? Tap for GPS setup instructions</span>
-                  </button>
-                )}
               </div>
 
               {/* Promo / Offer Code (INSTA100) */}
@@ -814,14 +845,28 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-sm shadow-xl shadow-red-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-60"
+                  disabled={isSubmitting || locating}
+                  className={`w-full py-3.5 px-6 rounded-2xl text-white font-black text-sm shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-60 ${
+                    gpsCoords
+                      ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 shadow-red-600/30'
+                      : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-600/30'
+                  }`}
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
                       <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                       <span>Securing Central Command Dispatch...</span>
                     </span>
+                  ) : locating ? (
+                    <span className="flex items-center gap-2">
+                      <Navigation className="w-4 h-4 animate-spin" />
+                      <span>Detecting Live Device GPS...</span>
+                    </span>
+                  ) : !gpsCoords ? (
+                    <>
+                      <Navigation className="w-4 h-4" />
+                      <span>Enable Device GPS to Book Service</span>
+                    </>
                   ) : (
                     <>
                       <Zap className="w-4 h-4 text-amber-300" />

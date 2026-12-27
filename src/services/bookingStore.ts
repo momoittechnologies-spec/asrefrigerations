@@ -436,6 +436,7 @@ class BookingStoreService {
     estimatedPrice: number;
     latitude?: number;
     longitude?: number;
+    notes?: string;
   }): Promise<BookingLead> {
     const bookings = this.getBookings();
     const cleanMobile = data.customerMobile.replace(/\D/g, '').slice(-10);
@@ -458,6 +459,11 @@ class BookingStoreService {
       assignedTech = bangaloreLead;
       isSameer = false;
       notes = 'Bangalore Branch Lead Syed assigned for Kammanahalli/Bangalore territory.';
+    }
+
+    const customNote = (data.notes || '').trim();
+    if (customNote) {
+      notes = `${customNote} | ${notes}`;
     }
 
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
