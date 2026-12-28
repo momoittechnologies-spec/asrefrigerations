@@ -167,18 +167,18 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 bg-white/82 backdrop-blur-2xl border-b border-white/85 shadow-[0_8px_30px_-14px_rgba(37,99,235,0.18)] text-[#0F172A] transition-colors">
-      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        <div className="flex items-center justify-between h-16 sm:h-[74px] gap-3 xl:gap-5">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-6 2xl:px-10">
+        <div className="flex items-center justify-between h-16 sm:h-[74px] gap-2.5 xl:gap-3 2xl:gap-5">
           {/* Left: Brand Logo + City Pill */}
-          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 shrink-0">
-            <a href="#" className="flex items-center gap-2.5 group shrink-0 focus:outline-none">
+          <div className="flex items-center gap-2 sm:gap-3 2xl:gap-4 min-w-0 sm:shrink-0">
+            <a href="#" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 sm:shrink-0 focus:outline-none">
               <img
                 src="/as-logo-square.png"
                 alt="AS Refrigerations"
                 className="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-xl object-cover border border-[#E5E7EB] shadow-2xs shrink-0 transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="flex flex-col text-left leading-none shrink-0">
-                <span className="text-[14px] sm:text-[16px] xl:text-[17px] font-extrabold tracking-[-0.025em] text-[#0F172A] whitespace-nowrap">
+              <div className="flex flex-col text-left leading-none min-w-0 sm:shrink-0">
+                <span className="text-[14px] sm:text-[16px] xl:text-[17px] font-extrabold tracking-[-0.025em] text-[#0F172A] whitespace-nowrap truncate sm:overflow-visible">
                   AS <span className="text-[#C81E1E]">Refrigerations</span>
                 </span>
                 <span className="hidden sm:block text-[10px] font-semibold text-[#64748B] mt-0.5 whitespace-nowrap">
@@ -198,7 +198,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setCityDropdownOpen((v) => !v);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-50/90 to-indigo-50/90 border border-sky-200/80 hover:border-sky-400/70 shadow-2xs text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press max-w-[175px] sm:max-w-[230px] 2xl:max-w-[280px]"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 2xl:px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-50/90 to-indigo-50/90 border border-sky-200/80 hover:border-sky-400/70 shadow-2xs text-[11px] sm:text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press max-w-[116px] sm:max-w-[210px] xl:max-w-[180px] 2xl:max-w-[270px]"
                 title={
                   activeLocation?.locality
                     ? `Active location: ${activeLocation.locality}, ${cityConfig.name}`
@@ -254,7 +254,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Center: Inline Service Search (Urban Company style) */}
           {onSearchChange && (
-            <div className="hidden lg:block relative flex-1 min-w-[190px] max-w-[280px] 2xl:max-w-[330px] mx-1" ref={searchRef}>
+            <div className="hidden lg:block relative flex-1 min-w-[170px] max-w-[220px] xl:max-w-[220px] 2xl:max-w-[330px] mx-1" ref={searchRef}>
               <div className="relative">
                 <Search className="w-4 h-4 text-[#2563EB] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -347,7 +347,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onFocus={() => setHoveredNavHref(item.href)}
                     onBlur={() => setHoveredNavHref(null)}
                     onClick={(e) => handleDesktopNavClick(e, item.href)}
-                    className={`relative z-10 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors duration-200 whitespace-nowrap ${
+                    className={`relative z-10 px-2.5 2xl:px-3.5 py-1.5 rounded-full text-[12px] 2xl:text-[13px] font-semibold transition-colors duration-200 whitespace-nowrap ${
                       isActive ? 'text-[#1D4ED8]' : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
@@ -369,7 +369,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenPortals}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-200/80 bg-white/85 backdrop-blur-md hover:border-sky-400 hover:bg-sky-50/70 text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 2xl:px-3 py-2 rounded-xl border border-sky-200/80 bg-white/85 backdrop-blur-md hover:border-sky-400 hover:bg-sky-50/70 text-xs font-semibold text-[#0F172A] transition cursor-pointer craft-pill-press whitespace-nowrap"
               title="Track active booking or open technician portal"
             >
               <ClipboardList className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -379,7 +379,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenBooking}
-              className="hidden sm:inline-flex px-4 py-2 rounded-xl gloss-btn-primary text-white text-xs sm:text-[13px] font-bold cursor-pointer whitespace-nowrap"
+              className="hidden sm:inline-flex px-3.5 2xl:px-4 py-2 rounded-xl gloss-btn-primary text-white text-xs 2xl:text-[13px] font-bold cursor-pointer whitespace-nowrap"
             >
               Book Service
             </button>

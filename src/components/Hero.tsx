@@ -354,7 +354,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <Star className="w-4 h-4 fill-white text-white" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none whitespace-nowrap">
                     4.9★
                   </div>
                   <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">956 Reviews</div>
@@ -366,7 +366,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <Clock className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none whitespace-nowrap">
                     60 Min
                   </div>
                   <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Rapid Arrival</div>
@@ -378,7 +378,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <ShieldCheck className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none whitespace-nowrap">
                     50K+
                   </div>
                   <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Visits Done</div>
@@ -390,7 +390,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none whitespace-nowrap">
                     30 Days
                   </div>
                   <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Warranty</div>
