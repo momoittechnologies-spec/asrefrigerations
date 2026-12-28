@@ -61,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <footer className="bg-gradient-to-b from-[#EEF5FF] via-[#F5F7FF] to-[#ECFDF5] border-t border-sky-100/80 text-[#475569] text-left pt-14 pb-28 md:pb-14 text-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 space-y-12">
         {/* Main 4-Column Directory */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Col 1: Brand Summary & Dispatch Callout */}

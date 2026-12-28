@@ -94,7 +94,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ selectedCity = 'kadapa' 
       id="faq"
       className="py-14 sm:py-20 bg-gradient-to-b from-white via-[#F4F9FF] to-[#EEF7FF] border-b border-sky-100/80 scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start text-left">
           {/* Left Sticky Summary Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">

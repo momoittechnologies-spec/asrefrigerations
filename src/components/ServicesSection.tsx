@@ -50,7 +50,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
 
   return (
     <section className="py-16 bg-white w-full max-w-full overflow-hidden" id="services">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>

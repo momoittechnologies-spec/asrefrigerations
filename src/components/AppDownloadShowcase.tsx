@@ -58,7 +58,7 @@ export const AppDownloadShowcase: React.FC<AppDownloadShowcaseProps> = ({
       <div id="reels" className="scroll-mt-20" />
       <div id="partners" className="scroll-mt-20" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 space-y-12 relative z-10">
         {/* Clean Editorial Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-left">
           <div className="max-w-2xl">

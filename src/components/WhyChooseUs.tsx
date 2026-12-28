@@ -56,7 +56,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({
       <div id="location" className="scroll-mt-20" />
       <div id="amc" className="scroll-mt-20" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 space-y-14">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 text-left">
           <div className="max-w-2xl">

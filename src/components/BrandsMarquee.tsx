@@ -243,7 +243,7 @@ export const BrandsMarquee: React.FC<BrandsMarqueeProps> = ({ onOpenBooking }) =
 
   return (
     <section className="py-12 sm:py-16 bg-gradient-to-b from-white via-slate-50 to-slate-100/70 border-y border-slate-200/80 overflow-hidden relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 text-center">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 mb-8 text-center">
         {/* Header Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-black tracking-wide shadow-xs mb-3">
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
@@ -387,7 +387,7 @@ export const BrandsMarquee: React.FC<BrandsMarqueeProps> = ({ onOpenBooking }) =
       </div>
 
       {/* Trust Guarantee Ribbon below Marquee */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 mt-8">
         <div className="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold shadow-lg">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-slate-300">
             <span className="flex items-center gap-1.5 text-white">

@@ -265,12 +265,12 @@ export const Hero: React.FC<HeroProps> = ({
   ];
 
   return (
-    <section className="mesh-hero-bg relative overflow-hidden border-b border-sky-100/80 pt-7 pb-12 sm:pt-12 sm:pb-16">
+    <section className="mesh-hero-bg relative overflow-hidden border-b border-sky-100/80 pt-7 pb-12 sm:pt-12 sm:pb-16 xl:pt-9 xl:pb-12">
       <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl" />
       <div className="pointer-events-none absolute top-10 -right-24 w-80 h-80 rounded-full bg-rose-400/18 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-emerald-400/16 blur-3xl" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
           {/* LEFT: Signature Colorful Glossy Category Picker + Proof Strip */}
           <div className="lg:col-span-6 space-y-6 text-left">
             <div className="space-y-3">
@@ -292,7 +292,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#525866] leading-relaxed max-w-lg">
+              <p className="text-sm sm:text-base text-[#525866] leading-relaxed max-w-lg xl:max-w-xl 2xl:max-w-2xl">
                 Verified technicians led by{' '}
                 <strong className="font-semibold text-[#0F172A]">Shaik Sameer</strong> since 2014.
                 Transparent rate cards, factory-sealed refrigerants, and a 30-day warranty.
@@ -348,7 +348,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Clean Glossy Marketplace Trust Numbers */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-1 max-w-lg">
+            <div className="grid grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 pt-1 max-w-lg xl:max-w-none">
               <div className="flex items-center gap-2.5 gloss-card rounded-2xl p-2.5 sm:p-3">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-[0_6px_14px_-4px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0">
                   <Star className="w-4 h-4 fill-white text-white" />
@@ -384,13 +384,52 @@ export const Hero: React.FC<HeroProps> = ({
                   <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Visits Done</div>
                 </div>
               </div>
+
+              <div className="hidden xl:flex items-center gap-2.5 gloss-card rounded-2xl p-2.5 sm:p-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 shadow-[0_6px_14px_-4px_rgba(37,99,235,0.45)] flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-base font-extrabold text-[#0F172A] font-mono-num leading-none">
+                    30 Days
+                  </div>
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#475569] mt-1 truncate">Warranty</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop-only Live Hubs & Transparent Guarantee Strip (balances lower-left whitespace) */}
+            <div className="hidden xl:flex items-center justify-between gap-4 gloss-card rounded-2xl px-4 py-3.5 text-xs">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex h-2.5 w-2.5 relative shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#334155] font-semibold">
+                  <span>
+                    <strong className="text-[#0F172A]">Kadapa HQ</strong> · 4.9★ (941)
+                  </span>
+                  <span className="text-slate-300">|</span>
+                  <span>
+                    <strong className="text-[#0F172A]">Bangalore</strong> · 5.0★ (15)
+                  </span>
+                  <span className="text-slate-300">|</span>
+                  <span className="text-emerald-700">₹0 Advance · Pay via UPI After Service</span>
+                </div>
+              </div>
+              <a
+                href="#reviews"
+                className="text-[11px] font-bold text-[#1D4ED8] hover:underline whitespace-nowrap shrink-0"
+              >
+                Verified Reviews →
+              </a>
             </div>
           </div>
 
           {/* RIGHT: Asymmetric Photo Montage + Express 30-Sec Dispatch Card */}
           <div className="lg:col-span-6 space-y-4">
             {/* Urban Company Style Photographic Collage */}
-            <div className="grid grid-cols-12 grid-rows-1 gap-3 h-[210px] sm:h-[248px] overflow-hidden">
+            <div className="grid grid-cols-12 grid-rows-1 gap-3 h-[210px] sm:h-[248px] xl:h-[268px] 2xl:h-[296px] overflow-hidden">
               <div className="col-span-7 relative h-full min-h-0 rounded-2xl overflow-hidden bg-white border-2 border-white shadow-[0_14px_30px_-10px_rgba(37,99,235,0.28)]">
                 <img
                   src="/ac-jet-wash-illustration.jpg"

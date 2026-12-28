@@ -247,7 +247,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
     <>
       {/* Responsive Glossy OEM Brand Logo Card Marquee */}
       <div className="bg-gradient-to-r from-sky-50/80 via-white to-rose-50/70 border-b border-sky-100/80 py-4 sm:py-5 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+        <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
           <div className="flex items-center justify-between sm:block shrink-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
               Authorized Multi-Brand Care
@@ -282,7 +282,7 @@ export const ServiceHub: React.FC<ServiceHubProps> = ({
         <div id="calculator" className="scroll-mt-20" />
         <div id="diagnostics" className="scroll-mt-20" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 space-y-8">
           {/* Header Row + Workbench Mode Switcher */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="text-left max-w-2xl">

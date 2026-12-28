@@ -25,7 +25,7 @@ export const GoogleReviews: React.FC<GoogleReviewsProps> = ({ selectedCity = 'ka
     >
       <div className="pointer-events-none absolute -top-20 right-10 w-64 h-64 rounded-full bg-amber-300/20 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-10 w-64 h-64 rounded-full bg-emerald-300/18 blur-3xl" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         {/* Header Row */}
         <div className="mb-8 text-left">
           <div className="max-w-2xl mb-6">

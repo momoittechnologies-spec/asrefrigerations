@@ -62,7 +62,7 @@ export const ApplianceCategoryGrid: React.FC<ApplianceCategoryGridProps> = ({
 
   return (
     <section className="py-14 bg-gradient-to-b from-slate-50 to-white border-b border-slate-200/80 w-full max-w-full overflow-hidden" id="categories">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl xl:max-w-[1460px] 2xl:max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <span className="text-xs font-black uppercase tracking-wider text-red-700 bg-red-50 px-3.5 py-1 rounded-full border border-red-200/80">
             Comprehensive Services
